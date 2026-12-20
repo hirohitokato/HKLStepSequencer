@@ -45,7 +45,12 @@ final class SequencerModelTests: XCTestCase {
         model.tempo = 98
         model.setGain(1.5, track: 1)
         model.setPan(-0.5, track: 2)
+        XCTAssertFalse(model.hasPatternEdits)
         let examples = [
+            ([2, 2], [[true, false], [false, false, true, true]]),
+            ([3, 3], [[true, false, false], [false, true, true]]),
+            ([4, 4], [[true, true, true, true], [false, true, false, true]]),
+            ([2, 2], [[true, false, true, false, false, false], [false, false, false, true, false, true]]),
             ([4, 4], [[true, false, true, false], [false, true, false, true]]),
             ([1, 1], [[true], [true, false, true]]),
             ([4, 4], [[true, true, true], [true, true, true, true]]),
@@ -58,7 +63,9 @@ final class SequencerModelTests: XCTestCase {
                 model.toggle(track: i, step: 15)
                 model.resize(track: i, steps: 1, beats: 2)
             }
+            XCTAssertTrue(model.hasPatternEdits)
             model.replacePatterns(with: preset.tracks)
+            XCTAssertFalse(model.hasPatternEdits)
             XCTAssertEqual(model.tracks.prefix(2).map(\.beats), beats, preset.name)
             XCTAssertEqual(model.tracks.prefix(2).map(\.sequence), patterns, preset.name)
             for track in model.tracks.dropFirst(2) {
@@ -82,6 +89,7 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertTrue(demo.contains("[false, true, true, true,\n     false, true, false, true]"))
         XCTAssertTrue(demo.hasSuffix("try await engine.start()"))
         model.toggle(track: 0, step: 1)
+        XCTAssertTrue(model.hasPatternEdits)
         XCTAssertTrue(model.code.contains("[true, true, true, true]"))
         model.resize(track: 0, steps: 2, beats: 3)
         XCTAssertTrue(model.code.contains("[true, true],\n    overBeats: 3, forTrack: 0"))
@@ -93,7 +101,7 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertTrue(code.contains("engine.tempo = 97"))
         XCTAssertTrue(code.contains("engine.setGain(0.6, forTrack: 1)"))
         XCTAssertTrue(code.contains("engine.setPan(-0.75, forTrack: 3)"))
-        XCTAssertTrue(code.contains("[false, false, false, false],\n    overBeats: 4, forTrack: 3"))
+        XCTAssertTrue(code.contains("[false, false],\n    overBeats: 2, forTrack: 3"))
         model.replacePatterns(with: [])
         XCTAssertFalse(model.code.contains("true"))
         model.replacePatterns(with: SequencerModel.demo)
