@@ -57,7 +57,7 @@ struct SequencerView: View {
                     Text("\(model.steps)").font(.title.bold()).monospacedDigit()
                     Text("Steps").font(.subheadline.bold()).foregroundStyle(.secondary)
                 }
-                Stepper("Steps", value: $model.steps, in: 1...16)
+                Stepper("Steps", value: $model.steps, in: SequencerModel.stepRange)
                     .labelsHidden()
                     .accessibilityValue("\(model.steps)")
             }

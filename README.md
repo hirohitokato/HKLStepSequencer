@@ -38,7 +38,8 @@ The pattern loops every four beats. Call `engine.clearSequence(forTrack: 1)` to 
 
 ## Playback behavior
 
-- Track and step indices start at zero. Counts and `stepsPerBeat` must be positive. The default is one step per beat. Changing the number of steps clears all sequences. Changing the track count also stops the sequence.
+- Track and step indices start at zero. Counts and `stepsPerBeat` must be positive. The default is one step per beat. Changing the track count stops playback and clears all sequences.
+- `numberOfSteps` sets the loop length. Shortening the loop keeps later hits for when you extend it again. New steps start as rests. `setStepSequence` updates only the current loop, while `clearSequence` clears the whole track.
 - Provide one mono 16-bit PCM file name per track in the main bundle. A missing or unsupported file leaves that track silent. Check `engine.soundsLoaded` to verify that all tracks decoded successfully. A new hit on the same track restarts its sound. Set `sounds` to `nil` to unload the samples.
 - Gain ranges from 0 to 2 with unity at 1. The initial gain is approximately 0.25. Pan ranges from −1 (left) to 1 (right) and starts at the center.
 - The first `start()` activates a playback audio session with mixing enabled. Call it off the main thread because activation is synchronous. It throws if audio setup fails. You can retry after the error.
@@ -65,7 +66,7 @@ Open `HKLStepSequencer.xcodeproj`, select the **Sample** scheme and run it on an
 1. **Start** loads Kick, Snare, Zap and Noiz automatically. You can also tap **Set Sounds** to preload them. A checkmark confirms that all four files loaded.
 2. Tap cells in **Pattern** to turn individual hits on or off. For a quick beat, try Kick on steps 1, 5 and 9 and Snare on 3, 7 and 11.
 3. Tap **Start**. The dots mark the current step. Adjust **BPM** or edit the pattern during playback. Match the row numbers to **Mixer** to change each track's pan and gain.
-4. Tap **Stop** to let the last hits ring out. **Reset Sequence** clears all hits. Changing **Steps** also clears the pattern.
+4. Change **Steps** during playback to shorten or extend the loop. For example, going from 12 to 8 hides steps 9–12, and returning to 12 brings their hits back. **Reset Sequence** clears all hits, including hidden ones. Tap **Stop** to let the last hits ring out.
 
 The [SwiftUI view](Sample/SequencerView.swift) owns a [sequencer model](Sample/SequencerModel.swift) with `@StateObject`, so the audio engine survives view updates.
 

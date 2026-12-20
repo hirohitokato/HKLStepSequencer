@@ -73,8 +73,12 @@ final class Sequencer: @unchecked Sendable {
         edit { pattern in
             guard count != pattern.steps else { return }
             pattern.steps = count
-            let empty = Array(repeating: false, count: count)
-            for i in pattern.tracks.indices { pattern.tracks[i].notes = empty }
+            for i in pattern.tracks.indices {
+                let extra = count - pattern.tracks[i].notes.count
+                if extra > 0 {
+                    pattern.tracks[i].notes.append(contentsOf: repeatElement(false, count: extra))
+                }
+            }
         }
     }
 
@@ -109,7 +113,11 @@ final class Sequencer: @unchecked Sendable {
     func setNotes(_ notes: [Bool]?, track: Int) {
         edit { pattern in
             guard pattern.tracks.indices.contains(track), notes == nil || notes?.count == pattern.steps else { return }
-            pattern.tracks[track].notes = notes ?? Array(repeating: false, count: pattern.steps)
+            if let notes, notes.count < pattern.tracks[track].notes.count {
+                pattern.tracks[track].notes.replaceSubrange(0..<notes.count, with: notes)
+            } else {
+                pattern.tracks[track].notes = notes ?? Array(repeating: false, count: pattern.steps)
+            }
         }
     }
 

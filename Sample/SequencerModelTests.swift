@@ -11,16 +11,26 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertNil(model.engine.sounds)
         model.tempo = 90
         XCTAssertEqual(model.engine.tempo, 90)
+        model.toggle(track: 0, step: 0)
         model.toggle(track: 3, step: 11)
         model.steps = 12
         XCTAssertTrue(model.pattern[3][11])
         model.steps = 1
         model.toggle(track: 3, step: 11)
         XCTAssertEqual(model.engine.numberOfSteps, 1)
-        XCTAssertEqual(model.pattern, [[false], [false], [false], [false]])
+        XCTAssertTrue(model.pattern[0][0])
+        model.toggle(track: 3, step: 0)
         model.steps = 16
+        model.steps = 17
+        XCTAssertEqual(model.steps, 16)
+        XCTAssertEqual(model.engine.numberOfSteps, 16)
+        XCTAssertTrue(model.pattern[3][0])
+        XCTAssertTrue(model.pattern[3][11])
+        XCTAssertFalse(model.pattern[0][15])
         model.toggle(track: 0, step: 15)
+        model.steps = 1
         model.reset()
+        model.steps = 16
         XCTAssertTrue(model.pattern.allSatisfy { $0.count == 16 && !$0.contains(true) })
     }
 
