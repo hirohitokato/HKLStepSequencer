@@ -56,11 +56,18 @@ The Swift module and class are still named `HKLStepSequencer`. The Objective-C b
 | `setPanPosition(_:ofTrack:)` | `setPanPosition(_:forTrack:)` |
 | `engine.start()` | `try engine.start()` |
 
-## Run the sample
+## Run the SwiftUI sample
 
-Open `HKLStepSequencer.xcodeproj` and run the **Sample** scheme on an iPhone or iPad. Tap **Set Sounds**, select steps on the four tracks, then tap **Start**. Use **Reset Sequence** to clear the grid.
+Open `HKLStepSequencer.xcodeproj`, select the **Sample** scheme and run it on an iPhone or iPad.
 
-![Four-track sample sequencer](images/screenshot_0.png)
+1. Tap **Set Sounds** to load Kick, Snare, Zap and Noiz. A checkmark appears when the samples are set.
+2. Tap cells in **Pattern** to turn individual hits on or off. For a quick beat, try Kick on steps 1, 5 and 9 and Snare on 3, 7 and 11.
+3. Tap **Start**. The dots mark the current step. Adjust **BPM** or edit the pattern during playback. Match the row numbers to **Mixer** to change each track's pan and gain.
+4. Tap **Stop** to let the last hits ring out. **Reset Sequence** clears all hits. Changing **Steps** also clears the pattern.
+
+The [SwiftUI view](Sample/SequencerView.swift) owns a [sequencer model](Sample/SequencerModel.swift) with `@StateObject`, so the audio engine survives view updates.
+
+<img src="images/screenshot_0.png" width="320" alt="SwiftUI sample playing a four-track pattern with pan and gain sliders">
 
 ## Credits and license
 
