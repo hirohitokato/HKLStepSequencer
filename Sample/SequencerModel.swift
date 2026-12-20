@@ -129,12 +129,11 @@ final class SequencerModel: ObservableObject {
 
     func replacePatterns(with patterns: [Track]) {
         for i in tracks.indices {
-            if patterns.indices.contains(i) {
-                let pattern = patterns[i]
-                tracks[i].pads = pattern.pads
-                resize(track: i, steps: pattern.steps, beats: pattern.beats)
+            let pattern = patterns.indices.contains(i) ? patterns[i] : nil
+            tracks[i].pads = pattern?.pads ?? Array(repeating: false, count: Self.range.upperBound)
+            if let timing = pattern ?? patterns.first {
+                resize(track: i, steps: timing.steps, beats: timing.beats)
             } else {
-                tracks[i].pads = Array(repeating: false, count: Self.range.upperBound)
                 engine.clearSequence(forTrack: i)
             }
         }
