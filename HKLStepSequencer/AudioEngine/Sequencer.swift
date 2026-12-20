@@ -5,8 +5,13 @@ import AVFAudio
 final class Sequencer: @unchecked Sendable {
     static let sampleRate = 44_100.0
 
+    // Each frame advances by the BPM in tenths. Fractional step lengths never accumulate rounding error.
+    private static let ticksPerBeat = Int(sampleRate) * 600
+    let beatsPerBar: Int
+
     struct Track: Sendable {
-        var notes: [Bool]
+        var notes = [false]
+        var loopTicks: Int
         var voice: DrumOscillator?
         var gain = 32767 >> 2
         var pan = 16384
@@ -14,37 +19,35 @@ final class Sequencer: @unchecked Sendable {
 
     struct Pattern: Sendable {
         var tracks: [Track]
-        var steps: Int
-        var tempo = 120.0
+        var rate = 1200
         var sounds: [String]?
         var callbackID: Int?
         var playing = false
         var generation = 0
     }
 
-    private let stepsPerBeat: Int
     private let lock = NSLock()
     private let notifications = DispatchQueue(label: "HKLStepSequencer.triggers")
-    private var handler: HKLStepSequencer.TriggerCallback?
+    private var handler: (@Sendable (HKLStepSequencer.Step) -> Void)?
     private var registration = 0
     private var pattern: Pattern
     private var active: Pattern
     private var retired: Pattern?
     private var changed = false
-    private var step = 0
-    private var remaining = 0.0
+    private var clock = 0
+    private var previousRate = 1
 
-    init(tracks: Int, steps: Int, stepsPerBeat: Int) {
-        precondition(tracks > 0 && steps > 0 && stepsPerBeat > 0)
-        self.stepsPerBeat = stepsPerBeat
-        let track = Track(notes: Array(repeating: false, count: steps))
-        pattern = Pattern(tracks: Array(repeating: track, count: tracks), steps: steps)
+    init(tracks: Int, beatsPerBar: Int = 4) {
+        precondition(tracks > 0 && beatsPerBar > 0 && beatsPerBar <= Int.max / Self.ticksPerBeat)
+        self.beatsPerBar = beatsPerBar
+        let track = Track(loopTicks: beatsPerBar * Self.ticksPerBeat)
+        pattern = Pattern(tracks: Array(repeating: track, count: tracks))
         active = pattern
     }
 
     var settings: Pattern { lock.withLock { pattern } }
 
-    var callback: HKLStepSequencer.TriggerCallback? {
+    var callback: (@Sendable (HKLStepSequencer.Step) -> Void)? {
         get { lock.withLock { handler } }
         set {
             edit { pattern in
@@ -55,30 +58,40 @@ final class Sequencer: @unchecked Sendable {
         }
     }
 
-    func edit(_ change: (inout Pattern) -> Void) {
+    func edit<T>(_ change: (inout Pattern) -> T) -> T {
         lock.withLock {
             retired = nil
-            change(&pattern)
             changed = true
+            return change(&pattern)
         }
     }
 
     func setTempo(_ tempo: Double) {
-        guard tempo.isFinite, tempo >= 0.1, tempo <= Self.sampleRate * 60 / Double(stepsPerBeat) else { return }
-        edit { $0.tempo = (tempo * 10).rounded(.down) / 10 }
+        guard tempo >= 0.1, tempo <= Self.sampleRate * 60 else { return }
+        let rate = Int(tempo * 10)
+        edit { pattern in
+            guard pattern.tracks.allSatisfy({ $0.loopTicks / $0.notes.count >= rate }) else { return }
+            pattern.rate = rate
+        }
     }
 
-    func setStepCount(_ count: Int) {
-        guard count > 0 else { return }
+    @discardableResult
+    func setSequence(_ notes: [Bool], beats: Int, track: Int) -> Bool {
+        guard !notes.isEmpty, beats > 0, beats <= Int.max / Self.ticksPerBeat / notes.count else { return false }
+        let duration = beats * Self.ticksPerBeat
+        return edit { pattern in
+            guard pattern.tracks.indices.contains(track), duration / notes.count >= pattern.rate else { return false }
+            pattern.tracks[track].notes = notes
+            pattern.tracks[track].loopTicks = duration
+            return true
+        }
+    }
+
+    func clearSequence(track: Int) {
         edit { pattern in
-            guard count != pattern.steps else { return }
-            pattern.steps = count
-            for i in pattern.tracks.indices {
-                let extra = count - pattern.tracks[i].notes.count
-                if extra > 0 {
-                    pattern.tracks[i].notes.append(contentsOf: repeatElement(false, count: extra))
-                }
-            }
+            guard pattern.tracks.indices.contains(track) else { return }
+            let count = pattern.tracks[track].notes.count
+            pattern.tracks[track].notes = Array(repeating: false, count: count)
         }
     }
 
@@ -87,10 +100,11 @@ final class Sequencer: @unchecked Sendable {
         edit { pattern in
             guard count != pattern.tracks.count else { return }
             pattern.playing = false
-            let empty = Array(repeating: false, count: pattern.steps)
+            let empty = Track(loopTicks: beatsPerBar * Self.ticksPerBeat)
             pattern.tracks = (0..<count).map { i in
-                var track = pattern.tracks.indices.contains(i) ? pattern.tracks[i] : Track(notes: empty)
-                track.notes = empty
+                var track = pattern.tracks.indices.contains(i) ? pattern.tracks[i] : empty
+                track.notes = empty.notes
+                track.loopTicks = empty.loopTicks
                 return track
             }
             pattern.sounds = pattern.sounds.map { Array($0.prefix(count)) }
@@ -106,17 +120,6 @@ final class Sequencer: @unchecked Sendable {
             pattern.sounds = sounds
             for i in pattern.tracks.indices {
                 pattern.tracks[i].voice = sounds == nil ? nil : voices[i]
-            }
-        }
-    }
-
-    func setNotes(_ notes: [Bool]?, track: Int) {
-        edit { pattern in
-            guard pattern.tracks.indices.contains(track), notes == nil || notes?.count == pattern.steps else { return }
-            if let notes, notes.count < pattern.tracks[track].notes.count {
-                pattern.tracks[track].notes.replaceSubrange(0..<notes.count, with: notes)
-            } else {
-                pattern.tracks[track].notes = notes ?? Array(repeating: false, count: pattern.steps)
             }
         }
     }
@@ -154,11 +157,8 @@ final class Sequencer: @unchecked Sendable {
         defer { lock.unlock() }
         guard changed else { return }
         if pattern.generation != active.generation {
-            step = 0
-            remaining = 0
-        } else {
-            step %= pattern.steps
-            remaining *= active.tempo / pattern.tempo
+            clock = 0
+            previousRate = 1
         }
         // Release replaced sample buffers on the next editing thread.
         retired = active
@@ -166,31 +166,48 @@ final class Sequencer: @unchecked Sendable {
         changed = false
     }
 
+    private func notify(track: Int, step: Int, hit: Bool, hostTime: UInt64, offset: Int) {
+        guard let id = active.callbackID else { return }
+        let beat = clock / Self.ticksPerBeat
+        let time = hostTime &+ AVAudioTime.hostTime(forSeconds: Double(offset) / Self.sampleRate)
+        let event = HKLStepSequencer.Step(track: track, index: step, isHit: hit,
+                                          bar: beat / beatsPerBar, beat: beat % beatsPerBar, hostTime: time)
+        notifications.async { [weak self] in
+            guard let self else { return }
+            let callback = lock.withLock { registration == id ? handler : nil }
+            callback?(event)
+        }
+    }
+
     func render(into output: UnsafeMutablePointer<Int16>, frames: Int, hostTime: UInt64) {
         applyEdits()
         output.update(repeating: 0, count: frames * 2)
-        let interval = max(1, Self.sampleRate * 60 / active.tempo / Double(stepsPerBeat))
         var offset = 0
         while offset < frames {
-            if active.playing && remaining <= 0 {
-                for track in active.tracks where track.notes[step] { track.voice?.trigger() }
-                if let id = active.callbackID {
-                    let time = hostTime &+ AVAudioTime.hostTime(forSeconds: Double(offset) / Self.sampleRate)
-                    notifications.async { [weak self, step, tracks = active.tracks] in
-                        guard let self else { return }
-                        let callback = lock.withLock { registration == id ? handler : nil }
-                        callback?(tracks.indices.filter { tracks[$0].notes[step] }, step, time)
+            var count = frames - offset
+            if active.playing {
+                for i in active.tracks.indices {
+                    let track = active.tracks[i]
+                    let divisions = track.notes.count
+                    // Scale first so even a seventh of a beat has an exact boundary.
+                    let position = (clock % track.loopTicks) * divisions
+                    let elapsed = position % track.loopTicks
+                    if elapsed / divisions < previousRate {
+                        let step = position / track.loopTicks
+                        let hit = track.notes[step]
+                        if hit { track.voice?.trigger() }
+                        notify(track: i, step: step, hit: hit, hostTime: hostTime, offset: offset)
                     }
+                    let untilNext = 1 + (track.loopTicks - elapsed - 1) / (active.rate * divisions)
+                    count = min(count, untilNext)
                 }
-                step = (step + 1) % active.steps
-                remaining += interval
+                clock += count * active.rate
+                previousRate = active.rate
             }
-            let count = active.playing ? min(frames - offset, Int(remaining.rounded(.up))) : frames - offset
             for track in active.tracks {
                 track.voice?.mix(into: output + offset * 2, frames: count, gain: track.gain, pan: track.pan)
             }
             offset += count
-            if active.playing { remaining -= Double(count) }
         }
     }
 }

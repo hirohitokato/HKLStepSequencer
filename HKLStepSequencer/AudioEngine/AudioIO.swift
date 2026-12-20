@@ -57,11 +57,15 @@ final class AudioIO: NSObject, @unchecked Sendable {
         try engine.start()
     }
 
-    func start() throws {
-        try queue.sync {
-            try startEngine()
-            interrupted = false
-            sequencer.start()
+    func start() async throws {
+        try await withCheckedThrowingContinuation { continuation in
+            queue.async { [self] in
+                continuation.resume(with: Result {
+                    try startEngine()
+                    interrupted = false
+                    sequencer.start()
+                })
+            }
         }
     }
 

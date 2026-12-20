@@ -27,7 +27,7 @@ final class SequencerModel: ObservableObject {
                 steps = oldValue
                 return
             }
-            engine.numberOfSteps = steps
+            for track in pattern.indices { update(track: track) }
             currentStep = nil
             if isStarting || isPlaying { observeSteps() }
         }
@@ -36,9 +36,10 @@ final class SequencerModel: ObservableObject {
     private var revision = 0
 
     init() {
-        engine = HKLStepSequencer(numberOfTracks: Self.sounds.count, numberOfSteps: 12)
-        steps = engine.numberOfSteps
+        engine = HKLStepSequencer(numberOfTracks: Self.sounds.count, beatsPerBar: 4)
+        steps = 12
         engine.tempo = tempo
+        for track in pattern.indices { update(track: track) }
     }
 
     func setSounds() throws {
@@ -55,7 +56,11 @@ final class SequencerModel: ObservableObject {
     func toggle(track: Int, step: Int) {
         guard pattern.indices.contains(track), (0..<steps).contains(step) else { return }
         pattern[track][step].toggle()
-        engine.setStepSequence(Array(pattern[track].prefix(steps)), forTrack: track)
+        update(track: track)
+    }
+
+    private func update(track: Int) {
+        engine.setSequence(Array(pattern[track].prefix(steps)), forTrack: track)
     }
 
     func reset() {
@@ -70,9 +75,7 @@ final class SequencerModel: ObservableObject {
         defer { isStarting = false }
         observeSteps()
         do {
-            try await Task.detached(priority: .userInitiated) { [engine] in
-                try engine.start()
-            }.value
+            try await engine.start()
             isPlaying = true
         } catch {
             stop()
@@ -82,7 +85,7 @@ final class SequencerModel: ObservableObject {
 
     func stop() {
         engine.stop()
-        engine.onTrigger = nil
+        engine.onStep = nil
         isPlaying = false
         currentStep = nil
     }
@@ -90,13 +93,15 @@ final class SequencerModel: ObservableObject {
     private func observeSteps() {
         // A main-queue update can outlive the pattern or playback that scheduled it.
         revision += 1
-        engine.onTrigger = { [weak self, revision] _, step, hostTime in
+        engine.onStep = { [weak self, revision] event in
+            guard event.track == 0 else { return }
+            let hostTime = event.hostTime
             let now = mach_absolute_time()
             let delay = hostTime > now ? AVAudioTime.seconds(forHostTime: hostTime - now) : 0
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 guard let self, self.isStarting || self.isPlaying,
-                      self.revision == revision, step < self.steps else { return }
-                self.currentStep = step
+                      self.revision == revision, event.index < self.steps else { return }
+                self.currentStep = event.index
             }
         }
     }

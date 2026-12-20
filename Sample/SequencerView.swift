@@ -183,10 +183,10 @@ private struct MixerControls: View {
         HStack(spacing: 18) {
             Slider(value: $pan, in: -1...1) { Text("\(name) pan") }
                 .accessibilityValue(pan.formatted(.number.precision(.fractionLength(2))))
-                .onChange(of: pan) { model.engine.setPanPosition($0, forTrack: track) }
+                .onChange(of: pan) { model.engine.setPan($0, forTrack: track) }
             Slider(value: $gain, in: 0...2) { Text("\(name) gain") }
                 .accessibilityValue(gain.formatted(.number.precision(.fractionLength(2))))
-                .onChange(of: gain) { model.engine.setAmpGain($0, forTrack: track) }
+                .onChange(of: gain) { model.engine.setGain($0, forTrack: track) }
         }
     }
 }
