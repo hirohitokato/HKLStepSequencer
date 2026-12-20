@@ -1,21 +1,23 @@
 // Copyright 2018 Hirohito Kato. All rights reserved.
 
 /// A step sequencer with one monophonic voice per track.
-public final class HKLStepSequencer {
-    public typealias TriggerdCallback = @Sendable (_ tracks: [Int], _ step: Int, _ hostTime: UInt64) -> Void
+public final class HKLStepSequencer: Sendable {
+    /// Track and step indices start at zero. The timestamp uses the mach_absolute_time clock.
+    public typealias TriggerCallback = @Sendable (_ tracks: [Int], _ step: Int, _ hostTime: UInt64) -> Void
 
     private let sequencer: Sequencer
     private let audio: AudioIO
 
-    public init(numOfTracks: Int, numOfSteps: Int, stepsPerBeat: Int = 1) {
-        sequencer = Sequencer(tracks: numOfTracks, steps: numOfSteps, stepsPerBeat: stepsPerBeat)
+    /// Track count, step count and steps per beat must all be positive.
+    public init(numberOfTracks: Int, numberOfSteps: Int, stepsPerBeat: Int = 1) {
+        sequencer = Sequencer(tracks: numberOfTracks, steps: numberOfSteps, stepsPerBeat: stepsPerBeat)
         audio = AudioIO(sequencer: sequencer)
     }
 
     /// Fires on a serial background queue, including steps with no active tracks.
-    public var onTriggerdCallback: TriggerdCallback? {
-        get { sequencer.settings.callback }
-        set { sequencer.edit { $0.callback = newValue } }
+    public var onTrigger: TriggerCallback? {
+        get { sequencer.callback }
+        set { sequencer.callback = newValue }
     }
 
     /// Beats per minute. Defaults to 120.
@@ -43,21 +45,21 @@ public final class HKLStepSequencer {
     }
 
     /// Supply one value per step. A true value starts the sound from its beginning.
-    public func setStepSequence(_ sequence: [Bool], ofTrack track: Int) {
+    public func setStepSequence(_ sequence: [Bool], forTrack track: Int) {
         sequencer.setNotes(sequence, track: track)
     }
 
-    public func clearSequence(ofTrackNo track: Int) {
+    public func clearSequence(forTrack track: Int) {
         sequencer.setNotes(nil, track: track)
     }
 
     /// Gain from 0 (mute) to 2 (double).
-    public func setAmpGain(_ gain: Double, ofTrack track: Int) {
+    public func setAmpGain(_ gain: Double, forTrack track: Int) {
         sequencer.setGain(gain, track: track)
     }
 
     /// Pan from -1 (left) to 1 (right).
-    public func setPanPosition(_ position: Double, ofTrack track: Int) {
+    public func setPanPosition(_ position: Double, forTrack track: Int) {
         sequencer.setPan(position, track: track)
     }
 
