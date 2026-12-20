@@ -26,7 +26,9 @@ engine.onTrigger = { tracks, step, hostTime in
 }
 
 do {
-    try engine.start()
+    try await Task.detached(priority: .userInitiated) {
+        try engine.start()
+    }.value
 } catch {
     print(error.localizedDescription)
 }
@@ -37,9 +39,9 @@ The pattern loops every four beats. Call `engine.clearSequence(forTrack: 1)` to 
 ## Playback behavior
 
 - Track and step indices start at zero. Counts and `stepsPerBeat` must be positive. The default is one step per beat. Changing the number of steps clears all sequences. Changing the track count also stops the sequence.
-- Provide one mono 16-bit PCM file name per track in the main bundle. A missing or unsupported file leaves that track silent. A new hit on the same track restarts its sound. Set `sounds` to `nil` to unload the samples.
+- Provide one mono 16-bit PCM file name per track in the main bundle. A missing or unsupported file leaves that track silent. Check `engine.soundsLoaded` to verify that all tracks decoded successfully. A new hit on the same track restarts its sound. Set `sounds` to `nil` to unload the samples.
 - Gain ranges from 0 to 2 with unity at 1. The initial gain is approximately 0.25. Pan ranges from −1 (left) to 1 (right) and starts at the center.
-- The first `start()` activates a playback audio session with mixing enabled. It throws if audio setup fails. You can retry after the error.
+- The first `start()` activates a playback audio session with mixing enabled. Call it off the main thread because activation is synchronous. It throws if audio setup fails. You can retry after the error.
 - The `@Sendable` callback runs on a serial background queue for every step, including rests. Its timestamp uses the `mach_absolute_time()` clock. Use the supplied time for synchronization, since callback delivery can be early or late. The [sample model](Sample/SequencerModel.swift) schedules UI updates on the main queue.
 
 ## Migrating from 1.x
@@ -60,7 +62,7 @@ The Swift module and class are still named `HKLStepSequencer`. The Objective-C b
 
 Open `HKLStepSequencer.xcodeproj`, select the **Sample** scheme and run it on an iPhone or iPad.
 
-1. Tap **Set Sounds** to load Kick, Snare, Zap and Noiz. A checkmark appears when the samples are set.
+1. **Start** loads Kick, Snare, Zap and Noiz automatically. You can also tap **Set Sounds** to preload them. A checkmark confirms that all four files loaded.
 2. Tap cells in **Pattern** to turn individual hits on or off. For a quick beat, try Kick on steps 1, 5 and 9 and Snare on 3, 7 and 11.
 3. Tap **Start**. The dots mark the current step. Adjust **BPM** or edit the pattern during playback. Match the row numbers to **Mixer** to change each track's pan and gain.
 4. Tap **Stop** to let the last hits ring out. **Reset Sequence** clears all hits. Changing **Steps** also clears the pattern.

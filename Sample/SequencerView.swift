@@ -12,7 +12,9 @@ struct SequencerView: View {
                 HStack {
                     Text("Step Sequencer").font(.title.bold())
                     Spacer()
-                    Button(action: model.setSounds) {
+                    Button {
+                        do { try model.setSounds() } catch { errorMessage = error.localizedDescription }
+                    } label: {
                         Label("Set Sounds", systemImage: model.soundsLoaded ? "checkmark.circle.fill" : "waveform")
                             .font(.subheadline.weight(.semibold))
                     }
@@ -147,7 +149,9 @@ struct SequencerView: View {
     private var transport: some View {
         HStack(spacing: 12) {
             Button {
-                do { try model.start() } catch { errorMessage = error.localizedDescription }
+                Task {
+                    do { try await model.start() } catch { errorMessage = error.localizedDescription }
+                }
             } label: {
                 Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity)
             }
@@ -159,6 +163,7 @@ struct SequencerView: View {
             .disabled(!model.isPlaying)
         }
         .controlSize(.large)
+        .disabled(model.isStarting)
         .font(.headline)
         .padding()
         .frame(maxWidth: 760)

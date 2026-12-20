@@ -44,6 +44,11 @@ public final class HKLStepSequencer: Sendable {
         set { sequencer.setSounds(newValue) }
     }
 
+    /// True when every track has a successfully decoded sample.
+    public var soundsLoaded: Bool {
+        sequencer.settings.tracks.allSatisfy { $0.voice != nil }
+    }
+
     /// Supply one value per step. A true value starts the sound from its beginning.
     public func setStepSequence(_ sequence: [Bool], forTrack track: Int) {
         sequencer.setNotes(sequence, track: track)
@@ -63,7 +68,8 @@ public final class HKLStepSequencer: Sendable {
         sequencer.setPan(position, track: track)
     }
 
-    /// Starts from step zero if stopped. Throws if the audio session or engine cannot start.
+    /// Starts from step zero if stopped. Call off the main thread as audio activation is synchronous.
+    /// Throws if the audio session or engine cannot start.
     public func start() throws {
         try audio.start()
     }

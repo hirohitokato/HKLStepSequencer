@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		F42000000000000000000001 /* SequencerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* SequencerModelTests.swift */; };
-		F42000000000000000000000 /* SequencerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000000 /* SequencerModel.swift */; };
 		F41000000000000000000000 /* SequencerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000000 /* SequencerModel.swift */; };
 		F20000000000000000000002 /* COPYING in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC3F41C3FFA50007F65D7 /* COPYING */; };
 		F20000000000000000000001 /* kick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4281C40B089007F65D7 /* kick.wav */; };
@@ -33,6 +32,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		F43000000000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A2BC3B81C3FF95B007F65D7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A2BC3FF1C409FA0007F65D7;
+			remoteInfo = Sample;
+		};
 		1A2BC3CD1C3FF95B007F65D7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1A2BC3B81C3FF95B007F65D7 /* Project object */;
@@ -252,6 +258,7 @@
 			);
 			dependencies = (
 				1A2BC3CE1C3FF95B007F65D7 /* PBXTargetDependency */,
+				F43000000000000000000001 /* PBXTargetDependency */,
 			);
 			name = HKLStepSequencerTests;
 			productName = KSLSynthesizerTests;
@@ -371,7 +378,6 @@
 			files = (
 				1A2BC3D11C3FF95B007F65D7 /* HKLStepSequencerTests.swift in Sources */,
 				F42000000000000000000001 /* SequencerModelTests.swift in Sources */,
-				F42000000000000000000000 /* SequencerModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -388,6 +394,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		F43000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A2BC3FF1C409FA0007F65D7 /* Sample */;
+			targetProxy = F43000000000000000000000 /* PBXContainerItemProxy */;
+		};
 		1A2BC3CE1C3FF95B007F65D7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1A2BC3C01C3FF95B007F65D7 /* HKLStepSequencer */;
@@ -589,7 +600,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = HKLStepSequencerTests/Info.plist;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sample.app/Sample";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.HKLStepSequencerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -600,7 +613,9 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = HKLStepSequencerTests/Info.plist;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sample.app/Sample";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.HKLStepSequencerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";

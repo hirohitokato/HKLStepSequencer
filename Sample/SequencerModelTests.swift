@@ -1,5 +1,6 @@
 import Combine
 import XCTest
+@testable import Sample
 
 final class SequencerModelTests: XCTestCase {
     @MainActor
@@ -24,19 +25,36 @@ final class SequencerModelTests: XCTestCase {
     }
 
     @MainActor
-    func testStopClearsPlayhead() throws {
+    func testStartLoadsBundledSoundsAndStopClearsPlayhead() async throws {
         let model = SequencerModel()
+        model.toggle(track: 0, step: 0)
         let started = expectation(description: "First step displayed")
         let observation = model.$currentStep.compactMap { $0 }.first().sink { step in
             XCTAssertEqual(step, 0)
             started.fulfill()
         }
         defer { observation.cancel() }
-        try model.start()
-        wait(for: [started], timeout: 5)
+        try await model.start()
+        XCTAssertTrue(model.soundsLoaded)
+        XCTAssertTrue(model.engine.soundsLoaded)
+        XCTAssertFalse(model.isStarting)
+        XCTAssertEqual(model.engine.sounds, ["kick.wav", "snare.wav", "zap.wav", "noiz.wav"])
+        let result = await XCTWaiter.fulfillment(of: [started], timeout: 5)
+        XCTAssertEqual(result, .completed)
         model.stop()
         XCTAssertNil(model.currentStep)
         XCTAssertNil(model.engine.onTrigger)
         XCTAssertFalse(model.isPlaying)
+    }
+
+    @MainActor
+    func testMissingSoundIsNotReportedAsLoaded() {
+        let model = SequencerModel()
+        model.engine.sounds = ["kick.wav", "snare.wav", "missing.wav", "noiz.wav"]
+        XCTAssertFalse(model.engine.soundsLoaded)
+        XCTAssertNoThrow(try model.setSounds())
+        XCTAssertTrue(model.engine.soundsLoaded)
+        model.engine.sounds = nil
+        XCTAssertFalse(model.engine.soundsLoaded)
     }
 }

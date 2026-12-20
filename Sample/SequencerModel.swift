@@ -12,6 +12,7 @@ final class SequencerModel: ObservableObject {
     @Published private(set) var pattern: [[Bool]]
     @Published private(set) var soundsLoaded = false
     @Published private(set) var currentStep: Int?
+    @Published private(set) var isStarting = false
     @Published private(set) var isPlaying = false
     @Published var tempo = 165.0 {
         didSet { engine.tempo = tempo }
@@ -22,7 +23,7 @@ final class SequencerModel: ObservableObject {
             engine.numberOfSteps = steps
             pattern = Self.emptyPattern(steps: steps)
             currentStep = nil
-            if isPlaying { observeSteps() }
+            if isStarting || isPlaying { observeSteps() }
         }
     }
 
@@ -39,8 +40,14 @@ final class SequencerModel: ObservableObject {
         Array(repeating: Array(repeating: false, count: steps), count: sounds.count)
     }
 
-    func setSounds() {
+    func setSounds() throws {
+        guard !soundsLoaded else { return }
         engine.sounds = Self.sounds.map { $0 + ".wav" }
+        guard engine.soundsLoaded else {
+            throw CocoaError(.fileReadCorruptFile, userInfo: [
+                NSLocalizedDescriptionKey: "Could not load all four bundled WAV files."
+            ])
+        }
         soundsLoaded = true
     }
 
@@ -55,10 +62,16 @@ final class SequencerModel: ObservableObject {
         for track in pattern.indices { engine.clearSequence(forTrack: track) }
     }
 
-    func start() throws {
+    func start() async throws {
+        guard !isStarting else { return }
+        try setSounds()
+        isStarting = true
+        defer { isStarting = false }
         observeSteps()
         do {
-            try engine.start()
+            try await Task.detached(priority: .userInitiated) { [engine] in
+                try engine.start()
+            }.value
             isPlaying = true
         } catch {
             stop()
@@ -80,7 +93,8 @@ final class SequencerModel: ObservableObject {
             let now = mach_absolute_time()
             let delay = hostTime > now ? AVAudioTime.seconds(forHostTime: hostTime - now) : 0
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                guard let self, self.isPlaying, self.revision == revision, step < self.steps else { return }
+                guard let self, self.isStarting || self.isPlaying,
+                      self.revision == revision, step < self.steps else { return }
                 self.currentStep = step
             }
         }
