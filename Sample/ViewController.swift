@@ -40,7 +40,7 @@ class ViewController: UIViewController {
         let denom = UInt64(info.denom)
 
         _engine.onTriggerdCallback = {
-            [weak self] (tracks: [Int], stepNo: Int, absoluteTime: UInt64) in
+            @Sendable [weak self] (tracks: [Int], stepNo: Int, absoluteTime: UInt64) in
             let t_ns = ((absoluteTime - mach_absolute_time()) * numer) / denom
             let t_sec = Double(t_ns) / 1_000_000_000
             print("<\(stepNo)> \(tracks) will fire after \(t_sec)sec")
