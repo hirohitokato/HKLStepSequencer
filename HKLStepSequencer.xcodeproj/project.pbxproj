@@ -92,7 +92,6 @@
 		1A2C667F1C4D083100F1BD85 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		1A4575D91C53519300A4A2D9 /* LICENSE */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		913FDDD5206F3485007E9A05 /* HKLStepSequencer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HKLStepSequencer.swift; sourceTree = "<group>"; };
-		C6FAF85D30D7BD190064F77B /* API.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = API.md; sourceTree = "<group>"; };
 		F00000000000000000000001 /* Sequencer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Sequencer.swift; sourceTree = "<group>"; };
 		F00000000000000000000002 /* DrumOscillator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DrumOscillator.swift; sourceTree = "<group>"; };
 		F30000000000000000000000 /* SequencerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModel.swift; sourceTree = "<group>"; };
@@ -133,7 +132,6 @@
 			children = (
 				1A2C667F1C4D083100F1BD85 /* Package.swift */,
 				1A2C667E1C4D00ED00F1BD85 /* README.md */,
-				C6FAF85D30D7BD190064F77B /* API.md */,
 				1A4575D91C53519300A4A2D9 /* LICENSE */,
 				1A2BC3C31C3FF95B007F65D7 /* HKLStepSequencer */,
 				1A2BC4011C409FA0007F65D7 /* Sample */,
