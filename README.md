@@ -28,14 +28,7 @@ Three kicks and four snares share four beats. Each track repeats independently. 
 
 Open `HKLStepSequencer.xcodeproj`, select the **Sample** scheme and run it on an iPhone or iPad.
 
-1. **Start** loads Kick, Snare, Zap and Noiz automatically. You can also tap **Set Sounds** to preload them. A checkmark confirms that all four files loaded.
-2. Tap cells in **Pattern** to turn individual hits on or off. For a quick beat, try Kick on steps 1, 5 and 9 and Snare on 3, 7 and 11.
-3. Tap **Start**. The dots mark the current step. Adjust **BPM** or edit the pattern during playback. Match the row numbers to **Mixer** to change each track's pan and gain.
-4. Change **Steps** during playback to shorten or extend the loop. For example, going from 12 to 8 hides steps 9–12, and returning to 12 brings their hits back. **Reset Sequence** clears all hits, including hidden ones. Tap **Stop** to let the last hits ring out.
-
-The [SwiftUI view](Sample/SequencerView.swift) owns a [sequencer model](Sample/SequencerModel.swift) with `@StateObject`, so the audio engine survives view updates.
-
-<img src="images/screenshot_0.png" width="320" alt="SwiftUI sample playing a four-track pattern with pan and gain sliders">
+Press **Play** to hear the four tracks. Tap pads in **Pattern** to toggle hits. Use each row’s **steps** and **beats** menus to edit its loop. Switch to **Mixer** to adjust pan and gain.
 
 ## Credits and license
 

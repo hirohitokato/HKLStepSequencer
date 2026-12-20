@@ -3,34 +3,42 @@ import SwiftUI
 
 struct SequencerView: View {
     @StateObject private var model = SequencerModel()
+    @State private var mixing = false
     @State private var errorMessage: String?
-    private let colors: [Color] = [.indigo, .orange, .teal, .pink]
+    @State private var confirmReplacement = false
+    @State private var restoring = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private let colors: [Color] = [
+        Color(red: 0.29, green: 0.36, blue: 0.98),
+        Color(red: 1, green: 0.40, blue: 0.21),
+        Color(red: 0.61, green: 0.32, blue: 0.95),
+        Color(red: 0, green: 0.68, blue: 0.58)
+    ]
+    private let symbols = ["record.circle", "square.stack.3d.up.fill", "bolt.fill", "waveform"]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                HStack {
-                    Text("Step Sequencer").font(.title.bold())
-                    Spacer()
-                    Button {
-                        do { try model.setSounds() } catch { errorMessage = error.localizedDescription }
-                    } label: {
-                        Label("Set Sounds", systemImage: model.soundsLoaded ? "checkmark.circle.fill" : "waveform")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .accessibilityValue(model.soundsLoaded ? "Loaded" : "Not loaded")
+            VStack(spacing: sizeClass == .regular ? 26 : 12) {
+                header
+                tempo
+                Picker("Editor", selection: $mixing) {
+                    Text("Pattern").tag(false)
+                    Text("Mixer").tag(true)
                 }
-                timing
-                pattern
-                mixer
+                .pickerStyle(.segmented)
+                ForEach(model.tracks.indices, id: \.self) { i in
+                    trackRow(i)
+                }
             }
-            .padding()
-            .frame(maxWidth: 760)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .frame(maxWidth: 780)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { transport }
-        .tint(.indigo)
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .alert("Playback failed", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -41,152 +49,254 @@ struct SequencerView: View {
         }
     }
 
-    private var timing: some View {
-        HStack(spacing: 20) {
-            VStack(alignment: .leading) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(Int(model.tempo))").font(.title.bold()).monospacedDigit()
-                    Text("BPM").font(.subheadline.bold()).foregroundStyle(.secondary)
-                }
-                Slider(value: $model.tempo, in: 30...300) { Text("Tempo") }
-                    .accessibilityValue("\(Int(model.tempo)) BPM")
-            }
-            Divider()
-            VStack(alignment: .leading) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(model.steps)").font(.title.bold()).monospacedDigit()
-                    Text("Steps").font(.subheadline.bold()).foregroundStyle(.secondary)
-                }
-                Stepper("Steps", value: $model.steps, in: SequencerModel.stepRange)
-                    .labelsHidden()
-                    .accessibilityValue("\(model.steps)")
-            }
-        }
-        .padding()
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
-    }
-
-    private var pattern: some View {
-        VStack(spacing: 6) {
-            HStack {
-                Text("Pattern").font(.title2.bold())
-                Spacer()
-                Button("Reset Sequence", action: model.reset).font(.subheadline.weight(.medium))
-            }
-            HStack(spacing: 0) {
-                Color.clear.frame(width: 32)
-                ForEach(0..<model.steps, id: \.self) { step in
-                    Text("\(step + 1)")
-                        .font(.caption2.bold()).monospacedDigit()
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .foregroundStyle(model.currentStep == step ? Color.indigo : .secondary)
-                        .frame(maxWidth: .infinity)
+    private var header: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 3) {
+                ForEach(colors.indices, id: \.self) { i in
+                    Capsule().fill(colors[i]).frame(width: 5, height: [16, 30, 22, 12][i])
                 }
             }
             .accessibilityHidden(true)
-            ForEach(model.pattern.indices, id: \.self) { track in
-                HStack(spacing: 0) {
-                    trackNumber(track)
-                    ForEach(0..<model.steps, id: \.self) { step in
-                        pad(track: track, step: step)
-                    }
+            Text("Polyrhythm").font(.system(.largeTitle, design: .rounded).bold())
+                .lineLimit(1).minimumScaleFactor(0.55)
+            Spacer()
+            Menu {
+                Button {
+                    do { try model.setSounds() } catch { errorMessage = error.localizedDescription }
+                } label: {
+                    Label(model.soundsLoaded ? "Sounds Loaded" : "Load Sounds", systemImage: "waveform")
+                }
+                .disabled(model.soundsLoaded)
+                Button {
+                    restoring = true
+                    confirmReplacement = true
+                } label: {
+                    Label("Restore Demo", systemImage: "arrow.counterclockwise")
+                }
+                Button(role: .destructive) {
+                    restoring = false
+                    confirmReplacement = true
+                } label: {
+                    Label("Clear All", systemImage: "trash")
+                }
+            } label: {
+                Image(systemName: "ellipsis").font(.headline)
+                    .frame(width: 40, height: 40)
+                    .background(Color(.secondarySystemGroupedBackground), in: Circle())
+            }
+            .foregroundStyle(.primary)
+            .accessibilityLabel("Pattern options")
+            .confirmationDialog(restoring ? "Replace the current pattern with the demo?" :
+                                "Clear all steps, including hidden ones?",
+                                isPresented: $confirmReplacement, titleVisibility: .visible) {
+                Button(restoring ? "Restore Demo" : "Clear All", role: .destructive) {
+                    if restoring { model.restoreDemo() } else { model.reset() }
                 }
             }
         }
     }
 
-    private func pad(track: Int, step: Int) -> some View {
-        let selected = model.pattern[track][step]
-        let playing = model.currentStep == step
-        let color = colors[track]
-        let shape = RoundedRectangle(cornerRadius: 6)
-        return Button {
-            model.toggle(track: track, step: step)
+    private var tempo: some View {
+        adaptiveRow {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text("\(Int(model.tempo))")
+                    .font(.system(.largeTitle, design: .rounded).weight(.semibold)).monospacedDigit()
+                Text("BPM").font(.caption.bold()).foregroundStyle(.secondary)
+            }
+            .lineLimit(1).minimumScaleFactor(0.65)
+            .accessibilityHidden(true)
+            HStack(spacing: 6) {
+                tempoButton("minus", amount: -1)
+                Slider(value: Binding(get: { model.tempo }, set: { model.tempo = $0.rounded() }), in: 30...300) {
+                    Text("Tempo")
+                }
+                .accessibilityValue("\(Int(model.tempo)) BPM")
+                .tint(Color(.label))
+                tempoButton("plus", amount: 1)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
+    }
+
+    private func tempoButton(_ symbol: String, amount: Double) -> some View {
+        Button {
+            model.tempo += amount
         } label: {
-            shape.fill(selected ? color : color.opacity(0.12))
-                .overlay(shape.strokeBorder(color.opacity(playing ? 1 : 0.2), lineWidth: playing ? 3 : 1))
-                .overlay(Circle().fill(Color.primary).frame(width: 6, height: 6).opacity(playing ? 1 : 0))
-                .padding(.horizontal, 2)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+            Image(systemName: symbol).font(.callout.bold())
+                .frame(width: 32, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Track \(track + 1), step \(step + 1)")
-        .accessibilityValue(selected ? "On" : "Off")
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .disabled(!(30...300).contains(model.tempo + amount))
+        .accessibilityLabel(amount > 0 ? "Increase tempo" : "Decrease tempo")
     }
 
-    private func trackNumber(_ track: Int) -> some View {
-        Text("\(track + 1)")
-            .font(.caption.bold())
-            .foregroundStyle(.white)
-            .frame(width: 24, height: 24)
-            .background(colors[track], in: Circle())
-            .frame(width: 32, alignment: .leading)
-            .accessibilityHidden(true)
+    @ViewBuilder
+    private func adaptiveRow<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        if textSize >= .xxLarge {
+            VStack(alignment: .leading, spacing: 8, content: content)
+        } else {
+            HStack(spacing: 12, content: content)
+        }
     }
 
-    private var mixer: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text("Mixer").font(.title2.bold()).frame(width: 96, alignment: .leading)
-                Text("Pan").frame(maxWidth: .infinity)
-                Text("Gain").frame(maxWidth: .infinity)
+    private func trackRow(_ i: Int) -> some View {
+        let track = model.tracks[i]
+        return VStack(spacing: sizeClass == .regular ? 10 : 4) {
+            adaptiveRow {
+                HStack(spacing: 6) {
+                    Image(systemName: symbols[i]).font(.headline).frame(minWidth: 24)
+                        .foregroundStyle(colors[i]).accessibilityHidden(true)
+                    Text(track.sound).font(.system(.headline, design: .rounded).bold())
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
+                }
+                if !mixing {
+                    HStack(spacing: 8) {
+                        lengthMenu(i, steps: true)
+                        lengthMenu(i, steps: false)
+                    }
+                    .layoutPriority(1)
+                    .tint(Color(.label))
+                }
             }
-            .font(.subheadline.weight(.medium))
-            ForEach(model.pattern.indices, id: \.self) { track in
-                HStack(spacing: 0) {
-                    trackNumber(track)
-                    let name = SequencerModel.sounds[track].capitalized
-                    Text(name).font(.subheadline.weight(.medium)).frame(width: 64, alignment: .leading)
-                    MixerControls(model: model, track: track, name: name)
-                        .tint(colors[track])
+            if mixing {
+                mixer(i)
+            } else {
+                Pads(track: track, color: colors[i], playhead: model.playheads[i]) {
+                    model.toggle(track: i, step: $0)
                 }
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.bottom, sizeClass == .regular ? 20 : 14)
+        .padding(.top, mixing ? 14 : 7)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24))
+    }
+
+    private func lengthMenu(_ i: Int, steps: Bool) -> some View {
+        let track = model.tracks[i]
+        let count = steps ? track.steps : track.beats
+        let unit = steps ? "step" : "beat"
+        let title = "\(count) \(unit)\(count == 1 ? "" : "s")"
+        return Menu {
+            ForEach(SequencerModel.range, id: \.self) { value in
+                Button {
+                    model.resize(track: i, steps: steps ? value : track.steps, beats: steps ? track.beats : value)
+                } label: {
+                    if count == value { Label("\(value)", systemImage: "checkmark") }
+                    else { Text("\(value)") }
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(title).font(.subheadline.weight(.medium)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: "chevron.down").font(.caption2.bold())
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Color.primary.opacity(0.055), in: Capsule())
+            .frame(minHeight: 44)
+        }
+        .accessibilityLabel("\(track.sound) \(unit)s")
+        .accessibilityValue("\(count)")
+    }
+
+    private func mixer(_ i: Int) -> some View {
+        let track = model.tracks[i]
+        return adaptiveRow {
+            VStack {
+                HStack {
+                    Text("Pan")
+                    Spacer()
+                    Text(track.pan, format: .number.precision(.fractionLength(2))).foregroundStyle(.secondary)
+                }
+                Slider(value: Binding(get: { track.pan }, set: { model.setPan($0, track: i) }), in: -1...1)
+                    .accessibilityLabel("\(track.sound) pan")
+                    .accessibilityValue(track.pan.formatted(.number.precision(.fractionLength(2))))
+            }
+            VStack {
+                HStack {
+                    Text("Gain")
+                    Spacer()
+                    Text(track.gain, format: .number.precision(.fractionLength(2))).foregroundStyle(.secondary)
+                }
+                Slider(value: Binding(get: { track.gain }, set: { model.setGain($0, track: i) }), in: 0...2)
+                    .accessibilityLabel("\(track.sound) gain")
+                    .accessibilityValue(track.gain.formatted(.number.precision(.fractionLength(2))))
+            }
+        }
+        .font(.subheadline.monospacedDigit())
+        .tint(colors[i])
     }
 
     private var transport: some View {
-        HStack(spacing: 12) {
-            Button {
+        Button {
+            if model.isPlaying { model.stop() }
+            else {
                 Task {
                     do { try await model.start() } catch { errorMessage = error.localizedDescription }
                 }
-            } label: {
-                Label("Start", systemImage: "play.fill").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            Button(action: model.stop) {
-                Label("Stop", systemImage: "stop.fill").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .disabled(!model.isPlaying)
+        } label: {
+            Label(model.isPlaying ? "Stop" : "Play", systemImage: model.isPlaying ? "stop.fill" : "play.fill")
+                .font(.system(.title3, design: .rounded).bold())
+                .foregroundStyle(Color(.systemBackground))
+                .frame(maxWidth: .infinity, minHeight: 58)
+                .background(Color(.label), in: Capsule())
         }
-        .controlSize(.large)
+        .buttonStyle(.plain)
         .disabled(model.isStarting)
-        .font(.headline)
-        .padding()
-        .frame(maxWidth: 760)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 10)
+        .frame(maxWidth: 780)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        .background(Color(.systemGroupedBackground))
     }
 }
 
-private struct MixerControls: View {
-    let model: SequencerModel
-    let track: Int
-    let name: String
-    @State private var pan = 0.0
-    @State private var gain = 0.25
+private struct Pads: View {
+    let track: SequencerModel.Track
+    let color: Color
+    @ObservedObject var playhead: SequencerModel.Playhead
+    let toggle: (Int) -> Void
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        HStack(spacing: 18) {
-            Slider(value: $pan, in: -1...1) { Text("\(name) pan") }
-                .accessibilityValue(pan.formatted(.number.precision(.fractionLength(2))))
-                .onChange(of: pan) { model.engine.setPan($0, forTrack: track) }
-            Slider(value: $gain, in: 0...2) { Text("\(name) gain") }
-                .accessibilityValue(gain.formatted(.number.precision(.fractionLength(2))))
-                .onChange(of: gain) { model.engine.setGain($0, forTrack: track) }
+        HStack(spacing: 0) {
+            ForEach(0..<track.steps, id: \.self) { step in
+                pad(step: step)
+            }
         }
+        .padding(.horizontal, -3)
+    }
+
+    private func pad(step: Int) -> some View {
+        let on = track.pads[step]
+        let playing = playhead.step == step
+        let shape = RoundedRectangle(cornerRadius: track.steps > 10 ? 6 : 12, style: .continuous)
+        return Button {
+            toggle(step)
+        } label: {
+            shape.fill(color.opacity(on ? 1 : 0.12))
+                .overlay {
+                    if playing {
+                        shape.inset(by: 4).strokeBorder(on ? Color.white : color, lineWidth: 2)
+                    } else if on {
+                        Capsule().fill(.white.opacity(0.85)).frame(width: 4, height: 14)
+                    } else {
+                        Circle().fill(color.opacity(0.4)).frame(width: 5, height: 5)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: sizeClass == .regular ? 84 : 44)
+                .padding(.horizontal, track.steps > 10 ? 1.5 : 3)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(track.sound), step \(step + 1)")
+        .accessibilityValue(on ? "On" : "Off")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

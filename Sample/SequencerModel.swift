@@ -6,45 +6,53 @@ import HKLStepSequencer
 
 @MainActor
 final class SequencerModel: ObservableObject {
-    static let sounds = ["kick", "snare", "zap", "noiz"]
-    static let stepRange = 1...16
-    private static let emptyPattern = Array(repeating: Array(repeating: false, count: stepRange.upperBound),
-                                            count: sounds.count)
+    struct Track {
+        let sound: String
+        var steps: Int
+        var beats: Int
+        var pads: [Bool]
+        var gain = 0.25
+        var pan = 0.0
 
-    let engine: HKLStepSequencer
-    @Published private(set) var pattern = SequencerModel.emptyPattern
-    @Published private(set) var soundsLoaded = false
-    @Published private(set) var currentStep: Int?
-    @Published private(set) var isStarting = false
-    @Published private(set) var isPlaying = false
-    @Published var tempo = 165.0 {
-        didSet { engine.tempo = tempo }
-    }
-    @Published var steps: Int {
-        didSet {
-            guard steps != oldValue else { return }
-            guard Self.stepRange.contains(steps) else {
-                steps = oldValue
-                return
-            }
-            for track in pattern.indices { update(track: track) }
-            currentStep = nil
-            if isStarting || isPlaying { observeSteps() }
+        init(_ sound: String, beats: Int, _ pattern: [Bool]) {
+            self.sound = sound
+            self.beats = beats
+            steps = pattern.count
+            pads = pattern + Array(repeating: false, count: range.upperBound - pattern.count)
         }
     }
 
+    // Only the pads need to redraw at audio-clock boundaries.
+    final class Playhead: ObservableObject {
+        @Published var step: Int?
+    }
+
+    nonisolated static let range = 1...16
+    private static let demo = [
+        Track("Kick", beats: 4, [true, false, true, true]),
+        Track("Snare", beats: 4, [false, true, false, false, true, false]),
+        Track("Zap", beats: 3, [true, false, true, false, false]),
+        Track("Noiz", beats: 4, [false, true, true, true, false, true, false, true])
+    ]
+
+    let engine = HKLStepSequencer(numberOfTracks: demo.count)
+    let playheads = demo.map { _ in Playhead() }
+    @Published private(set) var tracks = demo
+    @Published private(set) var soundsLoaded = false
+    @Published private(set) var isStarting = false
+    @Published private(set) var isPlaying = false
+    @Published var tempo = 120.0 {
+        didSet { engine.tempo = tempo }
+    }
     private var revision = 0
 
     init() {
-        engine = HKLStepSequencer(numberOfTracks: Self.sounds.count, beatsPerBar: 4)
-        steps = 12
-        engine.tempo = tempo
-        for track in pattern.indices { update(track: track) }
+        for index in tracks.indices { update(index) }
     }
 
     func setSounds() throws {
         guard !soundsLoaded else { return }
-        engine.sounds = Self.sounds.map { $0 + ".wav" }
+        engine.sounds = tracks.map { $0.sound.lowercased() + ".wav" }
         guard engine.soundsLoaded else {
             throw CocoaError(.fileReadCorruptFile, userInfo: [
                 NSLocalizedDescriptionKey: "Could not load all four bundled WAV files."
@@ -54,18 +62,48 @@ final class SequencerModel: ObservableObject {
     }
 
     func toggle(track: Int, step: Int) {
-        guard pattern.indices.contains(track), (0..<steps).contains(step) else { return }
-        pattern[track][step].toggle()
-        update(track: track)
+        guard tracks.indices.contains(track), (0..<tracks[track].steps).contains(step) else { return }
+        tracks[track].pads[step].toggle()
+        update(track)
     }
 
-    private func update(track: Int) {
-        engine.setSequence(Array(pattern[track].prefix(steps)), forTrack: track)
+    func resize(track: Int, steps: Int, beats: Int) {
+        guard tracks.indices.contains(track), Self.range.contains(steps), Self.range.contains(beats) else { return }
+        tracks[track].steps = steps
+        tracks[track].beats = beats
+        playheads[track].step = nil
+        update(track)
+        if isStarting || isPlaying { observeSteps() }
+    }
+
+    private func update(_ index: Int) {
+        let track = tracks[index]
+        engine.setSequence(Array(track.pads.prefix(track.steps)), overBeats: track.beats, forTrack: index)
+    }
+
+    func setGain(_ gain: Double, track: Int) {
+        tracks[track].gain = gain
+        engine.setGain(gain, forTrack: track)
+    }
+
+    func setPan(_ pan: Double, track: Int) {
+        tracks[track].pan = pan
+        engine.setPan(pan, forTrack: track)
     }
 
     func reset() {
-        pattern = Self.emptyPattern
-        for track in pattern.indices { engine.clearSequence(forTrack: track) }
+        for i in tracks.indices {
+            tracks[i].pads = Array(repeating: false, count: Self.range.upperBound)
+            engine.clearSequence(forTrack: i)
+        }
+    }
+
+    func restoreDemo() {
+        for i in tracks.indices {
+            let demo = Self.demo[i]
+            tracks[i].pads = demo.pads
+            resize(track: i, steps: demo.steps, beats: demo.beats)
+        }
     }
 
     func start() async throws {
@@ -87,21 +125,19 @@ final class SequencerModel: ObservableObject {
         engine.stop()
         engine.onStep = nil
         isPlaying = false
-        currentStep = nil
+        for i in tracks.indices { playheads[i].step = nil }
     }
 
     private func observeSteps() {
-        // A main-queue update can outlive the pattern or playback that scheduled it.
+        // A scheduled highlight can outlive the pattern or playback that produced it.
         revision += 1
         engine.onStep = { [weak self, revision] event in
-            guard event.track == 0 else { return }
-            let hostTime = event.hostTime
             let now = mach_absolute_time()
-            let delay = hostTime > now ? AVAudioTime.seconds(forHostTime: hostTime - now) : 0
+            let delay = event.hostTime > now ? AVAudioTime.seconds(forHostTime: event.hostTime - now) : 0
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                guard let self, self.isStarting || self.isPlaying,
-                      self.revision == revision, event.index < self.steps else { return }
-                self.currentStep = event.index
+                guard let self, self.isStarting || self.isPlaying, self.revision == revision,
+                      event.index < self.tracks[event.track].steps else { return }
+                self.playheads[event.track].step = event.index
             }
         }
     }
