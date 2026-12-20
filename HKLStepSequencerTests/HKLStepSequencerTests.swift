@@ -91,4 +91,47 @@ final class HKLStepSequencerTests: XCTestCase {
         sequencer.setNotes(nil, track: 1)
         XCTAssertEqual(sequencer.settings.tracks[1].notes, [false, false, false])
     }
+
+    func testSourceNodeRendersStereoPCM() throws {
+        let sequencer = Sequencer(tracks: 1, steps: 1, stepsPerBeat: 1)
+        sequencer.edit { $0.tracks[0].voice = DrumOscillator(samples: [16384, -16384]) }
+        sequencer.setGain(1, track: 0)
+        sequencer.setPan(-1, track: 0)
+        sequencer.setNotes([true], track: 0)
+        let engine = AVAudioEngine()
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2))
+        try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 128)
+        AudioIO.connect(sequencer, to: engine)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 128))
+        try engine.start()
+        defer { engine.stop() }
+        sequencer.start()
+        XCTAssertEqual(try engine.renderOffline(128, to: buffer), .success)
+        let channels = try XCTUnwrap(buffer.floatChannelData)
+        XCTAssertEqual(channels[0][0], 0.5, accuracy: 0.001)
+        XCTAssertEqual(channels[0][1], -0.5, accuracy: 0.001)
+        XCTAssertEqual(channels[1][0], 0)
+    }
+
+    func testStartStopRestartAndRelease() throws {
+        for _ in 0..<2 {
+            weak var owner: HKLStepSequencer?
+            try autoreleasepool {
+                let player = HKLStepSequencer(numOfTracks: 1, numOfSteps: 1)
+                owner = player
+                for _ in 0..<2 {
+                    let event = expectation(description: "Engine started")
+                    player.onTriggerdCallback = { _, _, time in
+                        XCTAssertGreaterThan(time, 0)
+                        event.fulfill()
+                    }
+                    try player.start()
+                    wait(for: [event], timeout: 5)
+                    player.stop()
+                    player.onTriggerdCallback = nil
+                }
+            }
+            XCTAssertNil(owner)
+        }
+    }
 }

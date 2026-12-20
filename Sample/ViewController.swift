@@ -6,6 +6,7 @@
 //  Copyright © 2016年 Hirohito Kato. All rights reserved.
 //
 
+import AVFAudio
 import UIKit
 import HKLStepSequencer
 
@@ -34,19 +35,11 @@ class ViewController: UIViewController {
         resetSequence(self)
         setupTrackUI()
 
-        var info = mach_timebase_info(numer: 0, denom: 0)
-        mach_timebase_info(&info)
-        let numer = UInt64(info.numer)
-        let denom = UInt64(info.denom)
-
-        _engine.onTriggerdCallback = {
-            @Sendable [weak self] (tracks: [Int], stepNo: Int, absoluteTime: UInt64) in
-            let t_ns = ((absoluteTime - mach_absolute_time()) * numer) / denom
-            let t_sec = Double(t_ns) / 1_000_000_000
-            print("<\(stepNo)> \(tracks) will fire after \(t_sec)sec")
-
-            DispatchQueue.main.asyncAfter(deadline: .now() + t_sec) {
-                self?.blink(step: stepNo)
+        _engine.onTriggerdCallback = { [weak self] _, step, hostTime in
+            let now = mach_absolute_time()
+            let delay = hostTime > now ? AVAudioTime.seconds(forHostTime: hostTime - now) : 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                self?.blink(step: step)
             }
         }
     }
@@ -111,7 +104,13 @@ extension ViewController {
     }
 
     @IBAction func Start(_ sender: Any) {
-        _engine.start()
+        do {
+            try _engine.start()
+        } catch {
+            let alert = UIAlertController(title: "Playback failed", message: error.localizedDescription, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            present(alert, animated: true)
+        }
     }
 
     @IBAction func Stop(_ sender: Any) {
