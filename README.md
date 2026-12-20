@@ -5,13 +5,16 @@ Play tuplets, polyrhythms and loops of different lengths at one tempo. Each trac
 **Swift 6 · iOS 15+ · Swift Package Manager** · [Rhythm examples](#rhythm-examples) · [API reference](#api-reference)
 
 <p>
-  <img src="images/screenshot_0.png" width="310" alt="Pattern editor showing four independent loops and their playheads">
-  <img src="images/screenshot_1.png" width="310" alt="Mixer with pan and gain controls for Kick, Snare, Zap and Noiz">
+  <img src="images/screenshot_0.png" width="250" alt="Pattern editor showing four independent loops and their playheads">
+  <img src="images/screenshot_1.png" width="250" alt="Mixer with pan and gain controls for Kick, Snare, Zap and Noiz">
+  <img src="images/screenshot_2.png" width="250" alt="Live Swift code and Copy button below the Noiz track">
 </p>
 
 ## Try the sample
 
 Open [HKLStepSequencer.xcodeproj](HKLStepSequencer.xcodeproj), run the **Sample** scheme and tap **Play**. In **Pattern**, tap pads to toggle hits. Each row’s **steps** menu sets the number of divisions and **beats** sets the loop duration. Switch to **Mixer** to balance the tracks.
+
+Scroll below **Noiz** to see the Swift code update as you edit. To reuse the rhythm, tap **Copy** and include the [four WAV files](Sample/wav) in your app.
 
 ## Setup
 
@@ -19,7 +22,7 @@ Add `https://github.com/hirohitokato/HKLStepSequencer.git` in Xcode using the `m
 
 ## Rhythm examples
 
-In **Sample**, open **… → Rhythm Presets** and select any of the [four presets](Sample/SequencerModel.swift) to see its Swift code. Tap **Apply**, then **Play** to hear it.
+In **Sample**, tap **…** to try any of the [eight presets](Sample/SequencerModel.swift), including all four examples below. Unused tracks are silent and match Kick’s step and beat counts.
 
 Keep `engine` alive during playback. Try the backbeat first, then swap the two `setSequence` calls for any pair below.
 
