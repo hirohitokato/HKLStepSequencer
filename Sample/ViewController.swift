@@ -24,7 +24,7 @@ class ViewController: UIViewController {
     let BPM_MIN = 30.0
     let BPM_MAX = 300.0
 
-    let _engine = HKLStepSequencer(numOfTracks: 4, numOfSteps: 8)
+    let _engine = HKLStepSequencer(numberOfTracks: 4, numberOfSteps: 8)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -35,7 +35,7 @@ class ViewController: UIViewController {
         resetSequence(self)
         setupTrackUI()
 
-        _engine.onTriggerdCallback = { [weak self] _, step, hostTime in
+        _engine.onTrigger = { [weak self] _, step, hostTime in
             let now = mach_absolute_time()
             let delay = hostTime > now ? AVAudioTime.seconds(forHostTime: hostTime - now) : 0
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
@@ -89,7 +89,7 @@ extension ViewController {
             let sequence = [Bool](repeating: false, count: _engine.numberOfSteps)
 
             _sequences.append(sequence)
-            _engine.setStepSequence(sequence, ofTrack: i)
+            _engine.setStepSequence(sequence, forTrack: i)
         }
     }
 
@@ -100,7 +100,7 @@ extension ViewController {
         _sequences[track][step] = !_sequences[track][step]
         sender.backgroundColor = _sequences[track][step] ? .red : .white
 
-        _engine.setStepSequence(_sequences[track], ofTrack: track)
+        _engine.setStepSequence(_sequences[track], forTrack: track)
     }
 
     @IBAction func Start(_ sender: Any) {
@@ -118,11 +118,11 @@ extension ViewController {
     }
 
     @IBAction func panSliderUpdated(_ sender: UISlider) {
-        _engine.setPanPosition(Double(sender.value)*2.0-1, ofTrack: sender.tag)
+        _engine.setPanPosition(Double(sender.value)*2.0-1, forTrack: sender.tag)
     }
 
     @IBAction func ampSliderUpdated(_ sender: UISlider) {
-        _engine.setAmpGain(Double(sender.value)*2.0, ofTrack: sender.tag)
+        _engine.setAmpGain(Double(sender.value)*2.0, forTrack: sender.tag)
     }
 
     @IBAction func bpmSliderUpdated(_ sender: UISlider) {

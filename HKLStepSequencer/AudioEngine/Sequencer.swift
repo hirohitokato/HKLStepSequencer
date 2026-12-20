@@ -4,7 +4,6 @@ import AVFAudio
 // The lock protects edits. Only the source node touches the active pattern and clock.
 final class Sequencer: @unchecked Sendable {
     static let sampleRate = 44_100.0
-    typealias Callback = @Sendable ([Int], Int, UInt64) -> Void
 
     struct Track: Sendable {
         var notes: [Bool]
@@ -18,7 +17,7 @@ final class Sequencer: @unchecked Sendable {
         var steps: Int
         var tempo = 120.0
         var sounds: [String]?
-        var callback: Callback?
+        var callbackID: Int?
         var playing = false
         var generation = 0
     }
@@ -26,6 +25,8 @@ final class Sequencer: @unchecked Sendable {
     private let stepsPerBeat: Int
     private let lock = NSLock()
     private let notifications = DispatchQueue(label: "HKLStepSequencer.triggers")
+    private var handler: HKLStepSequencer.TriggerCallback?
+    private var registration = 0
     private var pattern: Pattern
     private var active: Pattern
     private var retired: Pattern?
@@ -42,6 +43,17 @@ final class Sequencer: @unchecked Sendable {
     }
 
     var settings: Pattern { lock.withLock { pattern } }
+
+    var callback: HKLStepSequencer.TriggerCallback? {
+        get { lock.withLock { handler } }
+        set {
+            edit { pattern in
+                handler = newValue
+                registration &+= 1
+                pattern.callbackID = newValue == nil ? nil : registration
+            }
+        }
+    }
 
     func edit(_ change: (inout Pattern) -> Void) {
         lock.withLock {
@@ -154,10 +166,12 @@ final class Sequencer: @unchecked Sendable {
         while offset < frames {
             if active.playing && remaining <= 0 {
                 for track in active.tracks where track.notes[step] { track.voice?.trigger() }
-                if let callback = active.callback {
+                if let id = active.callbackID {
                     let time = hostTime &+ AVAudioTime.hostTime(forSeconds: Double(offset) / Self.sampleRate)
-                    notifications.async { [step, tracks = active.tracks] in
-                        callback(tracks.indices.filter { tracks[$0].notes[step] }, step, time)
+                    notifications.async { [weak self, step, tracks = active.tracks] in
+                        guard let self else { return }
+                        let callback = lock.withLock { registration == id ? handler : nil }
+                        callback?(tracks.indices.filter { tracks[$0].notes[step] }, step, time)
                     }
                 }
                 step = (step + 1) % active.steps

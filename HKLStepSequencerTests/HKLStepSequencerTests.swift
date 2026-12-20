@@ -4,7 +4,7 @@ import AVFAudio
 
 final class HKLStepSequencerTests: XCTestCase {
     func testInitialConfiguration() {
-        let sequencer = HKLStepSequencer(numOfTracks: 4, numOfSteps: 16)
+        let sequencer = HKLStepSequencer(numberOfTracks: 4, numberOfSteps: 16)
         XCTAssertEqual(sequencer.numberOfTracks, 4)
         XCTAssertEqual(sequencer.numberOfSteps, 16)
         XCTAssertEqual(sequencer.tempo, 120)
@@ -60,15 +60,13 @@ final class HKLStepSequencerTests: XCTestCase {
         let events = (0..<3).map { expectation(description: "step \($0)") }
         sequencer.setStepCount(2)
         sequencer.setNotes([true, false], track: 0)
-        sequencer.edit { pattern in
-            pattern.callback = { tracks, step, time in
-                let index = Int((AVAudioTime.seconds(forHostTime: time - 100) * 4).rounded())
-                guard events.indices.contains(index) else { return XCTFail("Unexpected timestamp") }
-                XCTAssertEqual(step, index % 2)
-                XCTAssertEqual(tracks, step == 0 ? [0] : [])
-                XCTAssertEqual(AVAudioTime.seconds(forHostTime: time - 100), Double(index) / 4, accuracy: 1e-6)
-                events[index].fulfill()
-            }
+        sequencer.callback = { tracks, step, time in
+            let index = Int((AVAudioTime.seconds(forHostTime: time - 100) * 4).rounded())
+            guard events.indices.contains(index) else { return XCTFail("Unexpected timestamp") }
+            XCTAssertEqual(step, index % 2)
+            XCTAssertEqual(tracks, step == 0 ? [0] : [])
+            XCTAssertEqual(AVAudioTime.seconds(forHostTime: time - 100), Double(index) / 4, accuracy: 1e-6)
+            events[index].fulfill()
         }
         sequencer.start()
         _ = render(sequencer, frames: 22_051)
@@ -113,22 +111,42 @@ final class HKLStepSequencerTests: XCTestCase {
         XCTAssertEqual(channels[1][0], 0)
     }
 
+    func testPublicCallbackReplacementAndClear() throws {
+        let player = HKLStepSequencer(numberOfTracks: 2, numberOfSteps: 1)
+        player.setStepSequence([true], forTrack: 0)
+        player.setStepSequence([true], forTrack: 1)
+        player.clearSequence(forTrack: 1)
+        player.onTrigger = { _, _, _ in XCTFail("Replaced callback") }
+        let event = expectation(description: "Current callback")
+        player.onTrigger = { [weak player] tracks, step, _ in
+            XCTAssertFalse(Thread.isMainThread)
+            XCTAssertEqual(tracks, [0])
+            XCTAssertEqual(step, 0)
+            player?.onTrigger = nil
+            event.fulfill()
+        }
+        try player.start()
+        wait(for: [event], timeout: 5)
+        player.stop()
+        XCTAssertNil(player.onTrigger)
+    }
+
     func testStartStopRestartAndRelease() throws {
         for _ in 0..<2 {
             weak var owner: HKLStepSequencer?
             try autoreleasepool {
-                let player = HKLStepSequencer(numOfTracks: 1, numOfSteps: 1)
+                let player = HKLStepSequencer(numberOfTracks: 1, numberOfSteps: 1)
                 owner = player
                 for _ in 0..<2 {
                     let event = expectation(description: "Engine started")
-                    player.onTriggerdCallback = { _, _, time in
+                    player.onTrigger = { _, _, time in
                         XCTAssertGreaterThan(time, 0)
                         event.fulfill()
                     }
                     try player.start()
                     wait(for: [event], timeout: 5)
                     player.stop()
-                    player.onTriggerdCallback = nil
+                    player.onTrigger = nil
                 }
             }
             XCTAssertNil(owner)
