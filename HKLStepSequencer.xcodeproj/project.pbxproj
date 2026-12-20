@@ -86,7 +86,7 @@
 		1A2BC42A1C40B089007F65D7 /* snare.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = snare.wav; sourceTree = "<group>"; };
 		1A2BC42B1C40B089007F65D7 /* zap.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = zap.wav; sourceTree = "<group>"; };
 		1A2C667E1C4D00ED00F1BD85 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		1A2C667F1C4D083100F1BD85 /* HKLStepSequencer.podspec */ = {isa = PBXFileReference; lastKnownFileType = text; path = HKLStepSequencer.podspec; sourceTree = "<group>"; };
+		1A2C667F1C4D083100F1BD85 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		1A4575D91C53519300A4A2D9 /* LICENSE */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		913FDDD5206F3485007E9A05 /* HKLStepSequencer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HKLStepSequencer.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -123,7 +123,7 @@
 		1A2BC3B71C3FF95B007F65D7 = {
 			isa = PBXGroup;
 			children = (
-				1A2C667F1C4D083100F1BD85 /* HKLStepSequencer.podspec */,
+				1A2C667F1C4D083100F1BD85 /* Package.swift */,
 				1A2C667E1C4D00ED00F1BD85 /* README.md */,
 				1A4575D91C53519300A4A2D9 /* LICENSE */,
 				1A2BC3C31C3FF95B007F65D7 /* HKLStepSequencer */,

@@ -18,7 +18,12 @@ final class HKLStepSequencerTests: XCTestCase {
 
     func testWaveAndMissingSound() {
         let sequencer = Sequencer(tracks: 2, steps: 1, stepsPerBeat: 1)
-        sequencer.setSounds(["kick.wav", "missing.wav"], bundle: Bundle(for: Self.self))
+        #if SWIFT_PACKAGE
+        let bundle = Bundle.module
+        #else
+        let bundle = Bundle(for: Self.self)
+        #endif
+        sequencer.setSounds(["kick.wav", "missing.wav"], bundle: bundle)
         XCTAssertEqual(sequencer.settings.tracks[0].voice?.samples.count, 24_932)
         XCTAssertNil(sequencer.settings.tracks[1].voice)
         sequencer.setNotes([true], track: 0)

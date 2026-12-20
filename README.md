@@ -1,7 +1,6 @@
 # HKLStepSequencer
 <a href="https://developer.apple.com/"><img src="https://img.shields.io/badge/platform-iOS-blue.svg?style=flat" alt="Platform iOS" /></a>
-<a href="https://developer.apple.com/swift"><img src="https://img.shields.io/badge/Swift_4-compatible-4BC51D.svg?style=flat" alt="Swift 4 compatible" /></a>
-<a href="https://github.com/Carthage/Carthage"><img src="https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat" alt="Carthage compatible" /></a>
+<a href="https://developer.apple.com/swift"><img src="https://img.shields.io/badge/Swift_6-compatible-4BC51D.svg?style=flat" alt="Swift 6 compatible" /></a>
 <a href="https://raw.githubusercontent.com/hirohitokato/HKLStepSequencer/master/LICENSE"><img src="http://img.shields.io/badge/license-NewBSD-blue.svg?style=flat" alt="License: New BSD" /></a>
 
 A step sequencer engine for iOS. It enables you to create a rhythmbox/drum-machine app easily.
@@ -15,13 +14,8 @@ A step sequencer engine for iOS. It enables you to create a rhythmbox/drum-machi
 
 ## Installation
 
-### Carthage
-
-HKLStepSequencer is available through [Carthage](https://github.com/Carthage/Carthage). To install it, simply add the following line to your Cartfile:
-
-```
-github "hirohitokato/HKLStepSequencer"
-```
+In Xcode, add `https://github.com/hirohitokato/HKLStepSequencer.git` as a Swift package.
+Choose the `master` branch and link the `HKLStepSequencer` product to your app.
 
 ## How to use
 
