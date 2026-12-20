@@ -40,7 +40,7 @@ The pattern loops every four beats. Call `engine.clearSequence(forTrack: 1)` to 
 - Provide one mono 16-bit PCM file name per track in the main bundle. A missing or unsupported file leaves that track silent. A new hit on the same track restarts its sound. Set `sounds` to `nil` to unload the samples.
 - Gain ranges from 0 to 2 with unity at 1. The initial gain is approximately 0.25. Pan ranges from −1 (left) to 1 (right) and starts at the center.
 - The first `start()` activates a playback audio session with mixing enabled. It throws if audio setup fails. You can retry after the error.
-- The `@Sendable` callback runs on a serial background queue for every step, including rests. Its timestamp uses the `mach_absolute_time()` clock. Use the supplied time for synchronization, since callback delivery can be early or late. The [sample controller](Sample/ViewController.swift) schedules UI updates on the main queue.
+- The `@Sendable` callback runs on a serial background queue for every step, including rests. Its timestamp uses the `mach_absolute_time()` clock. Use the supplied time for synchronization, since callback delivery can be early or late. The [sample model](Sample/SequencerModel.swift) schedules UI updates on the main queue.
 
 ## Migrating from 1.x
 
