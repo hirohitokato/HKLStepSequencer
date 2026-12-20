@@ -5,10 +5,15 @@
 /// Give each instrument a track. Each track plays one sample at a time, so a new hit
 /// restarts that sound. Hits on different tracks can ring out together.
 ///
-/// ## Play three against four
+/// ## Rhythm examples
 ///
 /// Add `kick.wav` and `snare.wav` to the app target as mono 16-bit PCM files.
-/// Keep the sequencer alive for as long as you want to hear it.
+/// Keep `drums` alive during playback. Swap the two `setSequence` calls for
+/// any pair below to change the rhythm. Call ``stop()`` to finish.
+///
+/// ### Backbeat
+///
+/// The kick plays on beats 1 and 3, the snare on 2 and 4.
 ///
 /// ```swift
 /// import HKLStepSequencer
@@ -16,8 +21,8 @@
 /// let drums = HKLStepSequencer(numberOfTracks: 2, beatsPerBar: 4)
 /// drums.tempo = 120
 /// drums.sounds = ["kick.wav", "snare.wav"]
-/// drums.setSequence([true, true, true], overBeats: 4, forTrack: 0)
-/// drums.setSequence([true, true, true, true], overBeats: 4, forTrack: 1)
+/// drums.setSequence([true, false, true, false], forTrack: 0)
+/// drums.setSequence([false, true, false, true], forTrack: 1)
 ///
 /// if drums.soundsLoaded {
 ///     try await drums.start()
@@ -26,9 +31,32 @@
 /// }
 /// ```
 ///
-/// Both sounds land on the first beat. The snare marks each beat, every 500 ms.
-/// The kick divides the same two-second bar into three, striking about every
-/// 667 ms. They meet again on the next downbeat. Call ``stop()`` to finish.
+/// ### Triplets with a rest
+///
+/// The kick marks each beat. The snare skips the middle note of each triplet.
+///
+/// ```swift
+/// drums.setSequence([true], overBeats: 1, forTrack: 0)
+/// drums.setSequence([true, false, true], overBeats: 1, forTrack: 1)
+/// ```
+///
+/// ### Polyrhythm · Three against four
+///
+/// The kick divides the two-second bar into thirds while the snare marks all four beats.
+///
+/// ```swift
+/// drums.setSequence([true, true, true], overBeats: 4, forTrack: 0)
+/// drums.setSequence([true, true, true, true], overBeats: 4, forTrack: 1)
+/// ```
+///
+/// ### Polymeter · Three and four beats
+///
+/// The two loops start together every 12 beats.
+///
+/// ```swift
+/// drums.setSequence([true, false, false], overBeats: 3, forTrack: 0)
+/// drums.setSequence([true, false, false, false], overBeats: 4, forTrack: 1)
+/// ```
 public final class HKLStepSequencer: Sendable {
     /// The start of one step on one track, including rests.
     ///
