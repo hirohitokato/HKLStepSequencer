@@ -1,20 +1,28 @@
 # HKLStepSequencer
 
-A Swift 6 step sequencer for iOS 15 and later. Each track plays one sample at a time. The engine mixes stereo audio at 44.1 kHz using an `AVAudioSourceNode` and sends it through `AVAudioEngine`.
+Play tuplets, polyrhythms and loops of different lengths at one tempo. Each track divides its own loop into equal steps. Edit hits, timing, pan and gain during playback.
 
-## Installation
+**Swift 6 · iOS 15+ · Swift Package Manager** · [API reference](API.md)
 
-In Xcode, add `https://github.com/hirohitokato/HKLStepSequencer.git` as a Swift package.
-Choose the `master` branch and link the `HKLStepSequencer` product to your app. The existing 1.x tags predate Swift Package Manager support.
+<p>
+  <img src="images/screenshot_0.png" width="310" alt="Pattern editor showing four independent loops and their playheads">
+  <img src="images/screenshot_1.png" width="310" alt="Mixer with pan and gain controls for Kick, Snare, Zap and Noiz">
+</p>
 
-## Play a beat
+## Try the sample
 
-Add [kick.wav](Sample/wav/kick.wav) and [snare.wav](Sample/wav/snare.wav) to your app target's **Copy Bundle Resources** phase. Keep the sequencer alive for the duration of playback.
+Open [HKLStepSequencer.xcodeproj](HKLStepSequencer.xcodeproj), run the **Sample** scheme and tap **Play**. In **Pattern**, tap pads to toggle hits. Each row’s **steps** menu sets the number of divisions and **beats** sets the loop duration. Switch to **Mixer** to balance the tracks.
+
+## Play three against four
+
+Add `https://github.com/hirohitokato/HKLStepSequencer.git` in Xcode using the `master` branch. Link the `HKLStepSequencer` product and add [kick.wav](Sample/wav/kick.wav) and [snare.wav](Sample/wav/snare.wav) to your app target.
+
+Keep the sequencer alive and call `start()` from an asynchronous context.
 
 ```swift
 import HKLStepSequencer
 
-let engine = HKLStepSequencer(numberOfTracks: 2, beatsPerBar: 4)
+let engine = HKLStepSequencer(numberOfTracks: 2)
 engine.tempo = 120
 engine.sounds = ["kick.wav", "snare.wav"]
 engine.setSequence([true, true, true], overBeats: 4, forTrack: 0)
@@ -22,14 +30,8 @@ engine.setSequence([true, true, true, true], overBeats: 4, forTrack: 1)
 try await engine.start()
 ```
 
-Three kicks and four snares share four beats. Each track repeats independently. Use `engine.stop()` to stop new hits while playing samples finish.
+The kick plays three times while the snare plays four. Change both calls to `overBeats: 1` to hear triplets against sixteenth notes at the same BPM. Call `engine.stop()` to let the last hits ring out.
 
-## Run the SwiftUI sample
+## License
 
-Open `HKLStepSequencer.xcodeproj`, select the **Sample** scheme and run it on an iPhone or iPad.
-
-Press **Play** to hear the four tracks. Tap pads in **Pattern** to toggle hits. Use each row’s **steps** and **beats** menus to edit its loop. Switch to **Mixer** to adjust pan and gain.
-
-## Credits and license
-
-Created by Hirohito Kato. See the [BSD 3-Clause license](LICENSE) and the [KORG WIST SDK license](HKLStepSequencer/AudioEngine/COPYING) for the original audio algorithms.
+Hirohito Kato · [BSD 3-Clause](LICENSE) · [KORG WIST SDK](HKLStepSequencer/AudioEngine/COPYING)
