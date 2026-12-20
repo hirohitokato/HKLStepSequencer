@@ -74,6 +74,33 @@ final class SequencerModelTests: XCTestCase {
     }
 
     @MainActor
+    func testCodeFollowsTheCurrentPatternAndMix() {
+        let model = SequencerModel()
+        let demo = model.code
+        XCTAssertTrue(demo.contains("numberOfTracks: 4"))
+        XCTAssertTrue(demo.contains("\"kick.wav\",\n    \"snare.wav\",\n    \"zap.wav\",\n    \"noiz.wav\""))
+        XCTAssertTrue(demo.contains("[false, true, true, true,\n     false, true, false, true]"))
+        XCTAssertTrue(demo.hasSuffix("try await engine.start()"))
+        model.toggle(track: 0, step: 1)
+        XCTAssertTrue(model.code.contains("[true, true, true, true]"))
+        model.resize(track: 0, steps: 2, beats: 3)
+        XCTAssertTrue(model.code.contains("[true, true],\n    overBeats: 3, forTrack: 0"))
+        model.replacePatterns(with: SequencerModel.presets[0].tracks)
+        model.tempo = 97
+        model.setGain(0.6, track: 1)
+        model.setPan(-0.75, track: 3)
+        let code = model.code
+        XCTAssertTrue(code.contains("engine.tempo = 97"))
+        XCTAssertTrue(code.contains("engine.setGain(0.6, forTrack: 1)"))
+        XCTAssertTrue(code.contains("engine.setPan(-0.75, forTrack: 3)"))
+        XCTAssertTrue(code.contains("[false, false, false, false],\n    overBeats: 4, forTrack: 3"))
+        model.replacePatterns(with: [])
+        XCTAssertFalse(model.code.contains("true"))
+        model.replacePatterns(with: SequencerModel.demo)
+        XCTAssertTrue(model.code.contains("[true, false, true, true]"))
+    }
+
+    @MainActor
     func testStartLoadsBundledSoundsAndStopClearsPlayhead() async throws {
         let model = SequencerModel()
         let started = model.playheads.indices.map { expectation(description: "Track \($0)") }

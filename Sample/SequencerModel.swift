@@ -21,6 +21,18 @@ final class SequencerModel: ObservableObject {
             steps = pattern.count
             pads = pattern + Array(repeating: false, count: range.upperBound - pattern.count)
         }
+
+        func sequenceCode(for index: Int) -> String {
+            let rows = stride(from: 0, to: steps, by: 4).map { start in
+                pads[start..<min(start + 4, steps)].map(String.init).joined(separator: ", ")
+            }
+            return """
+            engine.setSequence(
+                [\(rows.joined(separator: ",\n     "))],
+                overBeats: \(beats), forTrack: \(index)
+            )
+            """
+        }
     }
 
     struct Preset {
@@ -28,14 +40,7 @@ final class SequencerModel: ObservableObject {
         let tracks: [Track]
 
         var code: String {
-            tracks.enumerated().map { index, track in
-                """
-                engine.setSequence(
-                    \(track.sequence),
-                    overBeats: \(track.beats), forTrack: \(index)
-                )
-                """
-            }.joined(separator: "\n\n")
+            tracks.enumerated().map { $1.sequenceCode(for: $0) }.joined(separator: "\n\n")
         }
     }
 
@@ -86,9 +91,37 @@ final class SequencerModel: ObservableObject {
         for index in tracks.indices { update(index) }
     }
 
+    private var soundFiles: [String] { tracks.map { $0.sound.lowercased() + ".wav" } }
+
+    var code: String {
+        let parts = tracks.enumerated().map { index, track in
+            """
+            // \(track.sound)
+            \(track.sequenceCode(for: index))
+            engine.setGain(\(track.gain), forTrack: \(index))
+            engine.setPan(\(track.pan), forTrack: \(index))
+            """
+        }
+        return """
+        import HKLStepSequencer
+
+        let engine = HKLStepSequencer(
+            numberOfTracks: \(tracks.count)
+        )
+        engine.tempo = \(tempo)
+        engine.sounds = [
+            \(soundFiles.map { String(reflecting: $0) }.joined(separator: ",\n    "))
+        ]
+
+        \(parts.joined(separator: "\n\n"))
+
+        try await engine.start()
+        """
+    }
+
     func setSounds() throws {
         guard !soundsLoaded else { return }
-        engine.sounds = tracks.map { $0.sound.lowercased() + ".wav" }
+        engine.sounds = soundFiles
         guard engine.soundsLoaded else {
             throw CocoaError(.fileReadCorruptFile, userInfo: [
                 NSLocalizedDescriptionKey: "Could not load all four bundled WAV files."

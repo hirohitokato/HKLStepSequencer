@@ -9,6 +9,7 @@ struct SequencerView: View {
     @State private var restoring = false
     @State private var showingPresets = false
     @State private var presetIndex = 0
+    @State private var copied = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -33,12 +34,14 @@ struct SequencerView: View {
                 ForEach(model.tracks.indices, id: \.self) { i in
                     trackRow(i)
                 }
+                codePanel
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .frame(maxWidth: 780)
             .frame(maxWidth: .infinity)
         }
+        .clipped()
         .safeAreaInset(edge: .bottom) { transport }
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .sheet(isPresented: $showingPresets) { presetPicker }
@@ -276,6 +279,36 @@ struct SequencerView: View {
         }
         .font(.subheadline.monospacedDigit())
         .tint(colors[i])
+    }
+
+    private var codePanel: some View {
+        let code = model.code
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Label("Swift", systemImage: "swift")
+                    .font(.system(.headline, design: .rounded).bold())
+                Spacer()
+                Button {
+                    UIPasteboard.general.string = code
+                    copied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+                } label: {
+                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        .font(.subheadline.weight(.medium))
+                        .frame(minHeight: 44)
+                }
+            }
+            Divider()
+            Text(code)
+                .font(.system(.footnote, design: .monospaced))
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+        }
+        .onChange(of: code) { _ in copied = false }
+        .padding(.horizontal, 16)
+        .padding(.top, 6)
+        .padding(.bottom, 18)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24))
     }
 
     private var transport: some View {
