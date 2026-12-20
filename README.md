@@ -14,50 +14,15 @@ Add [kick.wav](Sample/wav/kick.wav) and [snare.wav](Sample/wav/snare.wav) to you
 ```swift
 import HKLStepSequencer
 
-let engine = HKLStepSequencer(numberOfTracks: 2, numberOfSteps: 8, stepsPerBeat: 2)
+let engine = HKLStepSequencer(numberOfTracks: 2, beatsPerBar: 4)
 engine.tempo = 120
 engine.sounds = ["kick.wav", "snare.wav"]
-engine.setStepSequence([true, false, false, false, true, false, false, false], forTrack: 0)
-engine.setStepSequence([false, false, true, false, false, false, true, false], forTrack: 1)
-engine.setAmpGain(1, forTrack: 0)
-engine.setPanPosition(0.25, forTrack: 1)
-engine.onTrigger = { tracks, step, hostTime in
-    print("Step \(step), tracks \(tracks), host time \(hostTime)")
-}
-
-do {
-    try await Task.detached(priority: .userInitiated) {
-        try engine.start()
-    }.value
-} catch {
-    print(error.localizedDescription)
-}
+engine.setSequence([true, true, true], overBeats: 4, forTrack: 0)
+engine.setSequence([true, true, true, true], overBeats: 4, forTrack: 1)
+try await engine.start()
 ```
 
-The pattern loops every four beats. Call `engine.clearSequence(forTrack: 1)` to remove the snare hits. Call `engine.stop()` to stop new hits while playing samples finish. The next `start()` plays from step zero.
-
-## Playback behavior
-
-- Track and step indices start at zero. Counts and `stepsPerBeat` must be positive. The default is one step per beat. Changing the track count stops playback and clears all sequences.
-- `numberOfSteps` sets the loop length. Shortening the loop keeps later hits for when you extend it again. New steps start as rests. `setStepSequence` updates only the current loop, while `clearSequence` clears the whole track.
-- Provide one mono 16-bit PCM file name per track in the main bundle. A missing or unsupported file leaves that track silent. Check `engine.soundsLoaded` to verify that all tracks decoded successfully. A new hit on the same track restarts its sound. Set `sounds` to `nil` to unload the samples.
-- Gain ranges from 0 to 2 with unity at 1. The initial gain is approximately 0.25. Pan ranges from −1 (left) to 1 (right) and starts at the center.
-- The first `start()` activates a playback audio session with mixing enabled. Call it off the main thread because activation is synchronous. It throws if audio setup fails. You can retry after the error.
-- The `@Sendable` callback runs on a serial background queue for every step, including rests. Its timestamp uses the `mach_absolute_time()` clock. Use the supplied time for synchronization, since callback delivery can be early or late. The [sample model](Sample/SequencerModel.swift) schedules UI updates on the main queue.
-
-## Migrating from 1.x
-
-The Swift module and class are still named `HKLStepSequencer`. The Objective-C bridge and previous Swift spellings have been removed.
-
-| Previous API | Swift 6 API |
-| --- | --- |
-| `init(numOfTracks:numOfSteps:stepsPerBeat:)` | `init(numberOfTracks:numberOfSteps:stepsPerBeat:)` |
-| `TriggerdCallback`, `onTriggerdCallback` | `TriggerCallback`, `onTrigger` |
-| `setStepSequence(_:ofTrack:)` | `setStepSequence(_:forTrack:)` |
-| `clearSequence(ofTrackNo:)` | `clearSequence(forTrack:)` |
-| `setAmpGain(_:ofTrack:)` | `setAmpGain(_:forTrack:)` |
-| `setPanPosition(_:ofTrack:)` | `setPanPosition(_:forTrack:)` |
-| `engine.start()` | `try engine.start()` |
+Three kicks and four snares share four beats. Each track repeats independently. Use `engine.stop()` to stop new hits while playing samples finish.
 
 ## Run the SwiftUI sample
 

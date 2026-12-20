@@ -17,13 +17,12 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertTrue(model.pattern[3][11])
         model.steps = 1
         model.toggle(track: 3, step: 11)
-        XCTAssertEqual(model.engine.numberOfSteps, 1)
+        XCTAssertEqual(model.steps, 1)
         XCTAssertTrue(model.pattern[0][0])
         model.toggle(track: 3, step: 0)
         model.steps = 16
         model.steps = 17
         XCTAssertEqual(model.steps, 16)
-        XCTAssertEqual(model.engine.numberOfSteps, 16)
         XCTAssertTrue(model.pattern[3][0])
         XCTAssertTrue(model.pattern[3][11])
         XCTAssertFalse(model.pattern[0][15])
@@ -53,7 +52,7 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertEqual(result, .completed)
         model.stop()
         XCTAssertNil(model.currentStep)
-        XCTAssertNil(model.engine.onTrigger)
+        XCTAssertNil(model.engine.onStep)
         XCTAssertFalse(model.isPlaying)
     }
 
