@@ -7,18 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F20000000000000000000002 /* COPYING in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC3F41C3FFA50007F65D7 /* COPYING */; };
 		F20000000000000000000001 /* kick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4281C40B089007F65D7 /* kick.wav */; };
-		1A2BC3C51C3FF95B007F65D7 /* HKLStepSequencer.h in Headers */ = {isa = PBXBuildFile; fileRef = 1A2BC3C41C3FF95B007F65D7 /* HKLStepSequencer.h */; settings = {ATTRIBUTES = (Public, ); }; };
 		1A2BC3CC1C3FF95B007F65D7 /* HKLStepSequencer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */; };
 		1A2BC3D11C3FF95B007F65D7 /* HKLStepSequencerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3D01C3FF95B007F65D7 /* HKLStepSequencerTests.swift */; };
-		1A2BC3E91C3FFA50007F65D7 /* AudioIO.mm in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3DD1C3FFA50007F65D7 /* AudioIO.mm */; };
-		1A2BC3EC1C3FFA50007F65D7 /* DrumOscillator.mm in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3E01C3FFA50007F65D7 /* DrumOscillator.mm */; };
+		1A2BC3E91C3FFA50007F65D7 /* AudioIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3DD1C3FFA50007F65D7 /* AudioIO.swift */; };
 		F10000000000000000000002 /* DrumOscillator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000002 /* DrumOscillator.swift */; };
-		1A2BC3EE1C3FFA50007F65D7 /* Sequencer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3E21C3FFA50007F65D7 /* Sequencer.cpp */; };
 		F10000000000000000000001 /* Sequencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000001 /* Sequencer.swift */; };
-		1A2BC3F01C3FFA50007F65D7 /* Synthesizer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3E41C3FFA50007F65D7 /* Synthesizer.cpp */; };
-		1A2BC3F21C3FFA50007F65D7 /* AudioEngineIF.h in Headers */ = {isa = PBXBuildFile; fileRef = 1A2BC3E61C3FFA50007F65D7 /* AudioEngineIF.h */; settings = {ATTRIBUTES = (Public, ); }; };
-		1A2BC3F31C3FFA50007F65D7 /* AudioEngineIF.mm in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3E71C3FFA50007F65D7 /* AudioEngineIF.mm */; };
 		1A2BC3F91C3FFC14007F65D7 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3F71C3FFC14007F65D7 /* AudioToolbox.framework */; };
 		1A2BC3FA1C3FFC14007F65D7 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3F81C3FFC14007F65D7 /* AVFoundation.framework */; };
 		1A2BC4031C409FA0007F65D7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC4021C409FA0007F65D7 /* AppDelegate.swift */; };
@@ -69,23 +64,13 @@
 
 /* Begin PBXFileReference section */
 		1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HKLStepSequencer.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		1A2BC3C41C3FF95B007F65D7 /* HKLStepSequencer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HKLStepSequencer.h; sourceTree = "<group>"; };
 		1A2BC3C61C3FF95B007F65D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A2BC3CB1C3FF95B007F65D7 /* HKLStepSequencerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HKLStepSequencerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A2BC3D01C3FF95B007F65D7 /* HKLStepSequencerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HKLStepSequencerTests.swift; sourceTree = "<group>"; };
 		1A2BC3D21C3FF95B007F65D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		1A2BC3DC1C3FFA50007F65D7 /* AudioIO.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AudioIO.h; sourceTree = "<group>"; };
-		1A2BC3DD1C3FFA50007F65D7 /* AudioIO.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = AudioIO.mm; sourceTree = "<group>"; };
-		1A2BC3DF1C3FFA50007F65D7 /* DrumOscillator.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DrumOscillator.h; sourceTree = "<group>"; };
-		1A2BC3E01C3FFA50007F65D7 /* DrumOscillator.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = DrumOscillator.mm; sourceTree = "<group>"; };
+		1A2BC3DD1C3FFA50007F65D7 /* AudioIO.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioIO.swift; sourceTree = "<group>"; };
 		F00000000000000000000002 /* DrumOscillator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DrumOscillator.swift; sourceTree = "<group>"; };
-		1A2BC3E21C3FFA50007F65D7 /* Sequencer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Sequencer.cpp; sourceTree = "<group>"; };
 		F00000000000000000000001 /* Sequencer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Sequencer.swift; sourceTree = "<group>"; };
-		1A2BC3E31C3FFA50007F65D7 /* Sequencer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Sequencer.h; sourceTree = "<group>"; };
-		1A2BC3E41C3FFA50007F65D7 /* Synthesizer.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = Synthesizer.cpp; sourceTree = "<group>"; };
-		1A2BC3E51C3FFA50007F65D7 /* Synthesizer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Synthesizer.h; sourceTree = "<group>"; };
-		1A2BC3E61C3FFA50007F65D7 /* AudioEngineIF.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AudioEngineIF.h; sourceTree = "<group>"; };
-		1A2BC3E71C3FFA50007F65D7 /* AudioEngineIF.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; path = AudioEngineIF.mm; sourceTree = "<group>"; };
 		1A2BC3F41C3FFB46007F65D7 /* COPYING */ = {isa = PBXFileReference; lastKnownFileType = text; path = COPYING; sourceTree = "<group>"; };
 		1A2BC3F71C3FFC14007F65D7 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		1A2BC3F81C3FFC14007F65D7 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
@@ -163,7 +148,6 @@
 			isa = PBXGroup;
 			children = (
 				913FDDD5206F3485007E9A05 /* HKLStepSequencer.swift */,
-				1A2BC3C41C3FF95B007F65D7 /* HKLStepSequencer.h */,
 				1A2BC3C61C3FF95B007F65D7 /* Info.plist */,
 				1A2BC3DB1C3FFA50007F65D7 /* AudioEngine */,
 			);
@@ -183,18 +167,9 @@
 			isa = PBXGroup;
 			children = (
 				1A2BC3F41C3FFB46007F65D7 /* COPYING */,
-				1A2BC3E61C3FFA50007F65D7 /* AudioEngineIF.h */,
-				1A2BC3E71C3FFA50007F65D7 /* AudioEngineIF.mm */,
-				1A2BC3DC1C3FFA50007F65D7 /* AudioIO.h */,
-				1A2BC3DF1C3FFA50007F65D7 /* DrumOscillator.h */,
-				1A2BC3E31C3FFA50007F65D7 /* Sequencer.h */,
-				1A2BC3E51C3FFA50007F65D7 /* Synthesizer.h */,
-				1A2BC3DD1C3FFA50007F65D7 /* AudioIO.mm */,
-				1A2BC3E01C3FFA50007F65D7 /* DrumOscillator.mm */,
+				1A2BC3DD1C3FFA50007F65D7 /* AudioIO.swift */,
 				F00000000000000000000002 /* DrumOscillator.swift */,
-				1A2BC3E21C3FFA50007F65D7 /* Sequencer.cpp */,
 				F00000000000000000000001 /* Sequencer.swift */,
-				1A2BC3E41C3FFA50007F65D7 /* Synthesizer.cpp */,
 			);
 			path = AudioEngine;
 			sourceTree = "<group>";
@@ -240,8 +215,6 @@
 			isa = PBXHeadersBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1A2BC3F21C3FFA50007F65D7 /* AudioEngineIF.h in Headers */,
-				1A2BC3C51C3FF95B007F65D7 /* HKLStepSequencer.h in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -353,6 +326,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A4575DA1C53519300A4A2D9 /* LICENSE in Resources */,
+				F20000000000000000000002 /* COPYING in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -385,14 +359,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1A2BC3F01C3FFA50007F65D7 /* Synthesizer.cpp in Sources */,
-				1A2BC3E91C3FFA50007F65D7 /* AudioIO.mm in Sources */,
+				1A2BC3E91C3FFA50007F65D7 /* AudioIO.swift in Sources */,
 				913FDDD6206F3485007E9A05 /* HKLStepSequencer.swift in Sources */,
-				1A2BC3EC1C3FFA50007F65D7 /* DrumOscillator.mm in Sources */,
 				F10000000000000000000002 /* DrumOscillator.swift in Sources */,
-				1A2BC3EE1C3FFA50007F65D7 /* Sequencer.cpp in Sources */,
 				F10000000000000000000001 /* Sequencer.swift in Sources */,
-				1A2BC3F31C3FFA50007F65D7 /* AudioEngineIF.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -452,8 +422,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
-				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
@@ -510,8 +478,6 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
-				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
