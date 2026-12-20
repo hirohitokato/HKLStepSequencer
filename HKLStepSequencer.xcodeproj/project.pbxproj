@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F42000000000000000000001 /* SequencerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* SequencerModelTests.swift */; };
+		F42000000000000000000000 /* SequencerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000000 /* SequencerModel.swift */; };
+		F41000000000000000000000 /* SequencerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000000 /* SequencerModel.swift */; };
 		F20000000000000000000002 /* COPYING in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC3F41C3FFA50007F65D7 /* COPYING */; };
 		F20000000000000000000001 /* kick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4281C40B089007F65D7 /* kick.wav */; };
 		1A2BC3CC1C3FF95B007F65D7 /* HKLStepSequencer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */; };
@@ -16,11 +19,9 @@
 		F10000000000000000000001 /* Sequencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000001 /* Sequencer.swift */; };
 		1A2BC3F91C3FFC14007F65D7 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3F71C3FFC14007F65D7 /* AudioToolbox.framework */; };
 		1A2BC3FA1C3FFC14007F65D7 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3F81C3FFC14007F65D7 /* AVFoundation.framework */; };
-		1A2BC4031C409FA0007F65D7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC4021C409FA0007F65D7 /* AppDelegate.swift */; };
-		1A2BC4051C409FA0007F65D7 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC4041C409FA0007F65D7 /* ViewController.swift */; };
-		1A2BC4081C409FA0007F65D7 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4061C409FA0007F65D7 /* Main.storyboard */; };
+		1A2BC4031C409FA0007F65D7 /* SampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC4021C409FA0007F65D7 /* SampleApp.swift */; };
+		1A2BC4051C409FA0007F65D7 /* SequencerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC4041C409FA0007F65D7 /* SequencerView.swift */; };
 		1A2BC40A1C409FA0007F65D7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4091C409FA0007F65D7 /* Assets.xcassets */; };
-		1A2BC40D1C409FA0007F65D7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC40B1C409FA0007F65D7 /* LaunchScreen.storyboard */; };
 		1A2BC4241C40AE36007F65D7 /* HKLStepSequencer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */; };
 		1A2BC4251C40AE36007F65D7 /* HKLStepSequencer.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		1A2BC42C1C40B089007F65D7 /* kick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4281C40B089007F65D7 /* kick.wav */; };
@@ -63,6 +64,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		F30000000000000000000001 /* SequencerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModelTests.swift; sourceTree = "<group>"; };
+		F30000000000000000000000 /* SequencerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModel.swift; sourceTree = "<group>"; };
 		1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HKLStepSequencer.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A2BC3C61C3FF95B007F65D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A2BC3CB1C3FF95B007F65D7 /* HKLStepSequencerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HKLStepSequencerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -75,11 +78,9 @@
 		1A2BC3F71C3FFC14007F65D7 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		1A2BC3F81C3FFC14007F65D7 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		1A2BC4001C409FA0007F65D7 /* Sample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sample.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		1A2BC4021C409FA0007F65D7 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		1A2BC4041C409FA0007F65D7 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
-		1A2BC4071C409FA0007F65D7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		1A2BC4021C409FA0007F65D7 /* SampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleApp.swift; sourceTree = "<group>"; };
+		1A2BC4041C409FA0007F65D7 /* SequencerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerView.swift; sourceTree = "<group>"; };
 		1A2BC4091C409FA0007F65D7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		1A2BC40C1C409FA0007F65D7 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		1A2BC40E1C409FA0007F65D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A2BC4281C40B089007F65D7 /* kick.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = kick.wav; sourceTree = "<group>"; };
 		1A2BC4291C40B089007F65D7 /* noiz.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = noiz.wav; sourceTree = "<group>"; };
@@ -186,11 +187,11 @@
 		1A2BC4011C409FA0007F65D7 /* Sample */ = {
 			isa = PBXGroup;
 			children = (
-				1A2BC4021C409FA0007F65D7 /* AppDelegate.swift */,
-				1A2BC4041C409FA0007F65D7 /* ViewController.swift */,
-				1A2BC4061C409FA0007F65D7 /* Main.storyboard */,
+				1A2BC4021C409FA0007F65D7 /* SampleApp.swift */,
+				1A2BC4041C409FA0007F65D7 /* SequencerView.swift */,
+				F30000000000000000000001 /* SequencerModelTests.swift */,
+				F30000000000000000000000 /* SequencerModel.swift */,
 				1A2BC4091C409FA0007F65D7 /* Assets.xcassets */,
-				1A2BC40B1C409FA0007F65D7 /* LaunchScreen.storyboard */,
 				1A2BC40E1C409FA0007F65D7 /* Info.plist */,
 				1A2BC4271C40B089007F65D7 /* wav */,
 			);
@@ -343,12 +344,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A2BC42D1C40B089007F65D7 /* noiz.wav in Resources */,
-				1A2BC40D1C409FA0007F65D7 /* LaunchScreen.storyboard in Resources */,
 				1A2BC40A1C409FA0007F65D7 /* Assets.xcassets in Resources */,
 				1A2BC42C1C40B089007F65D7 /* kick.wav in Resources */,
 				1A2BC42E1C40B089007F65D7 /* snare.wav in Resources */,
 				1A2BC42F1C40B089007F65D7 /* zap.wav in Resources */,
-				1A2BC4081C409FA0007F65D7 /* Main.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -371,6 +370,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A2BC3D11C3FF95B007F65D7 /* HKLStepSequencerTests.swift in Sources */,
+				F42000000000000000000001 /* SequencerModelTests.swift in Sources */,
+				F42000000000000000000000 /* SequencerModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -378,8 +379,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1A2BC4051C409FA0007F65D7 /* ViewController.swift in Sources */,
-				1A2BC4031C409FA0007F65D7 /* AppDelegate.swift in Sources */,
+				1A2BC4051C409FA0007F65D7 /* SequencerView.swift in Sources */,
+				1A2BC4031C409FA0007F65D7 /* SampleApp.swift in Sources */,
+				F41000000000000000000000 /* SequencerModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -397,25 +399,6 @@
 			targetProxy = 1A2BC4221C40ACD3007F65D7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
-
-/* Begin PBXVariantGroup section */
-		1A2BC4061C409FA0007F65D7 /* Main.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				1A2BC4071C409FA0007F65D7 /* Base */,
-			);
-			name = Main.storyboard;
-			sourceTree = "<group>";
-		};
-		1A2BC40B1C409FA0007F65D7 /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				1A2BC40C1C409FA0007F65D7 /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		1A2BC3D31C3FF95B007F65D7 /* Debug */ = {

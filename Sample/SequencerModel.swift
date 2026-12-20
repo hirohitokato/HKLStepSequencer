@@ -1,0 +1,88 @@
+// Copyright 2016 Hirohito Kato. All rights reserved.
+import AVFAudio
+import Combine
+import Foundation
+import HKLStepSequencer
+
+@MainActor
+final class SequencerModel: ObservableObject {
+    static let sounds = ["kick", "snare", "zap", "noiz"]
+
+    let engine: HKLStepSequencer
+    @Published private(set) var pattern: [[Bool]]
+    @Published private(set) var soundsLoaded = false
+    @Published private(set) var currentStep: Int?
+    @Published private(set) var isPlaying = false
+    @Published var tempo = 165.0 {
+        didSet { engine.tempo = tempo }
+    }
+    @Published var steps: Int {
+        didSet {
+            guard steps != oldValue else { return }
+            engine.numberOfSteps = steps
+            pattern = Self.emptyPattern(steps: steps)
+            currentStep = nil
+            if isPlaying { observeSteps() }
+        }
+    }
+
+    private var revision = 0
+
+    init() {
+        engine = HKLStepSequencer(numberOfTracks: Self.sounds.count, numberOfSteps: 12)
+        steps = engine.numberOfSteps
+        pattern = Self.emptyPattern(steps: engine.numberOfSteps)
+        engine.tempo = tempo
+    }
+
+    private static func emptyPattern(steps: Int) -> [[Bool]] {
+        Array(repeating: Array(repeating: false, count: steps), count: sounds.count)
+    }
+
+    func setSounds() {
+        engine.sounds = Self.sounds.map { $0 + ".wav" }
+        soundsLoaded = true
+    }
+
+    func toggle(track: Int, step: Int) {
+        guard pattern[track].indices.contains(step) else { return }
+        pattern[track][step].toggle()
+        engine.setStepSequence(pattern[track], forTrack: track)
+    }
+
+    func reset() {
+        pattern = Self.emptyPattern(steps: steps)
+        for track in pattern.indices { engine.clearSequence(forTrack: track) }
+    }
+
+    func start() throws {
+        observeSteps()
+        do {
+            try engine.start()
+            isPlaying = true
+        } catch {
+            stop()
+            throw error
+        }
+    }
+
+    func stop() {
+        engine.stop()
+        engine.onTrigger = nil
+        isPlaying = false
+        currentStep = nil
+    }
+
+    private func observeSteps() {
+        // A main-queue update can outlive the pattern or playback that scheduled it.
+        revision += 1
+        engine.onTrigger = { [weak self, revision] _, step, hostTime in
+            let now = mach_absolute_time()
+            let delay = hostTime > now ? AVAudioTime.seconds(forHostTime: hostTime - now) : 0
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                guard let self, self.isPlaying, self.revision == revision, step < self.steps else { return }
+                self.currentStep = step
+            }
+        }
+    }
+}
