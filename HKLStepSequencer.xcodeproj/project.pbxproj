@@ -3,19 +3,13 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F42000000000000000000001 /* SequencerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* SequencerModelTests.swift */; };
-		F41000000000000000000000 /* SequencerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000000 /* SequencerModel.swift */; };
-		F20000000000000000000002 /* COPYING in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC3F41C3FFA50007F65D7 /* COPYING */; };
-		F20000000000000000000001 /* kick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4281C40B089007F65D7 /* kick.wav */; };
 		1A2BC3CC1C3FF95B007F65D7 /* HKLStepSequencer.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */; };
 		1A2BC3D11C3FF95B007F65D7 /* HKLStepSequencerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3D01C3FF95B007F65D7 /* HKLStepSequencerTests.swift */; };
 		1A2BC3E91C3FFA50007F65D7 /* AudioIO.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC3DD1C3FFA50007F65D7 /* AudioIO.swift */; };
-		F10000000000000000000002 /* DrumOscillator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000002 /* DrumOscillator.swift */; };
-		F10000000000000000000001 /* Sequencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000001 /* Sequencer.swift */; };
 		1A2BC3F91C3FFC14007F65D7 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3F71C3FFC14007F65D7 /* AudioToolbox.framework */; };
 		1A2BC3FA1C3FFC14007F65D7 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1A2BC3F81C3FFC14007F65D7 /* AVFoundation.framework */; };
 		1A2BC4031C409FA0007F65D7 /* SampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2BC4021C409FA0007F65D7 /* SampleApp.swift */; };
@@ -29,16 +23,15 @@
 		1A2BC42F1C40B089007F65D7 /* zap.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC42B1C40B089007F65D7 /* zap.wav */; };
 		1A4575DA1C53519300A4A2D9 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 1A4575D91C53519300A4A2D9 /* LICENSE */; };
 		913FDDD6206F3485007E9A05 /* HKLStepSequencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 913FDDD5206F3485007E9A05 /* HKLStepSequencer.swift */; };
+		F10000000000000000000001 /* Sequencer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000001 /* Sequencer.swift */; };
+		F10000000000000000000002 /* DrumOscillator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F00000000000000000000002 /* DrumOscillator.swift */; };
+		F20000000000000000000001 /* kick.wav in Resources */ = {isa = PBXBuildFile; fileRef = 1A2BC4281C40B089007F65D7 /* kick.wav */; };
+		F20000000000000000000002 /* (null) in Resources */ = {isa = PBXBuildFile; };
+		F41000000000000000000000 /* SequencerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000000 /* SequencerModel.swift */; };
+		F42000000000000000000001 /* SequencerModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000001 /* SequencerModelTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		F43000000000000000000000 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 1A2BC3B81C3FF95B007F65D7 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 1A2BC3FF1C409FA0007F65D7;
-			remoteInfo = Sample;
-		};
 		1A2BC3CD1C3FF95B007F65D7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1A2BC3B81C3FF95B007F65D7 /* Project object */;
@@ -52,6 +45,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 1A2BC3C01C3FF95B007F65D7;
 			remoteInfo = KSLSynthesizer;
+		};
+		F43000000000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1A2BC3B81C3FF95B007F65D7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1A2BC3FF1C409FA0007F65D7;
+			remoteInfo = Sample;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -70,16 +70,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		F30000000000000000000001 /* SequencerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModelTests.swift; sourceTree = "<group>"; };
-		F30000000000000000000000 /* SequencerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModel.swift; sourceTree = "<group>"; };
 		1A2BC3C11C3FF95B007F65D7 /* HKLStepSequencer.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = HKLStepSequencer.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A2BC3C61C3FF95B007F65D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A2BC3CB1C3FF95B007F65D7 /* HKLStepSequencerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HKLStepSequencerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A2BC3D01C3FF95B007F65D7 /* HKLStepSequencerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HKLStepSequencerTests.swift; sourceTree = "<group>"; };
 		1A2BC3D21C3FF95B007F65D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A2BC3DD1C3FFA50007F65D7 /* AudioIO.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AudioIO.swift; sourceTree = "<group>"; };
-		F00000000000000000000002 /* DrumOscillator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DrumOscillator.swift; sourceTree = "<group>"; };
-		F00000000000000000000001 /* Sequencer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Sequencer.swift; sourceTree = "<group>"; };
 		1A2BC3F41C3FFB46007F65D7 /* COPYING */ = {isa = PBXFileReference; lastKnownFileType = text; path = COPYING; sourceTree = "<group>"; };
 		1A2BC3F71C3FFC14007F65D7 /* AudioToolbox.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AudioToolbox.framework; path = System/Library/Frameworks/AudioToolbox.framework; sourceTree = SDKROOT; };
 		1A2BC3F81C3FFC14007F65D7 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
@@ -96,6 +92,11 @@
 		1A2C667F1C4D083100F1BD85 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		1A4575D91C53519300A4A2D9 /* LICENSE */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = LICENSE; sourceTree = "<group>"; };
 		913FDDD5206F3485007E9A05 /* HKLStepSequencer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HKLStepSequencer.swift; sourceTree = "<group>"; };
+		C6FAF85D30D7BD190064F77B /* API.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = API.md; sourceTree = "<group>"; };
+		F00000000000000000000001 /* Sequencer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Sequencer.swift; sourceTree = "<group>"; };
+		F00000000000000000000002 /* DrumOscillator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DrumOscillator.swift; sourceTree = "<group>"; };
+		F30000000000000000000000 /* SequencerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModel.swift; sourceTree = "<group>"; };
+		F30000000000000000000001 /* SequencerModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencerModelTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,6 +133,7 @@
 			children = (
 				1A2C667F1C4D083100F1BD85 /* Package.swift */,
 				1A2C667E1C4D00ED00F1BD85 /* README.md */,
+				C6FAF85D30D7BD190064F77B /* API.md */,
 				1A4575D91C53519300A4A2D9 /* LICENSE */,
 				1A2BC3C31C3FF95B007F65D7 /* HKLStepSequencer */,
 				1A2BC4011C409FA0007F65D7 /* Sample */,
@@ -290,8 +292,9 @@
 		1A2BC3B81C3FF95B007F65D7 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 0720;
-				LastUpgradeCheck = 0930;
+				LastUpgradeCheck = 2640;
 				ORGANIZATIONNAME = "Hirohito Kato";
 				TargetAttributes = {
 					1A2BC3C01C3FF95B007F65D7 = {
@@ -313,6 +316,7 @@
 			developmentRegion = English;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				English,
 				en,
 				Base,
 			);
@@ -334,7 +338,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A4575DA1C53519300A4A2D9 /* LICENSE in Resources */,
-				F20000000000000000000002 /* COPYING in Resources */,
+				F20000000000000000000002 /* (null) in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -394,11 +398,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		F43000000000000000000001 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 1A2BC3FF1C409FA0007F65D7 /* Sample */;
-			targetProxy = F43000000000000000000000 /* PBXContainerItemProxy */;
-		};
 		1A2BC3CE1C3FF95B007F65D7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 1A2BC3C01C3FF95B007F65D7 /* HKLStepSequencer */;
@@ -409,6 +408,11 @@
 			target = 1A2BC3C01C3FF95B007F65D7 /* HKLStepSequencer */;
 			targetProxy = 1A2BC4221C40ACD3007F65D7 /* PBXContainerItemProxy */;
 		};
+		F43000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1A2BC3FF1C409FA0007F65D7 /* Sample */;
+			targetProxy = F43000000000000000000000 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -416,6 +420,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
@@ -432,6 +437,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -443,6 +449,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -461,6 +468,7 @@
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
@@ -472,6 +480,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
@@ -488,6 +497,7 @@
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
 				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
 				CLANG_WARN_STRICT_PROTOTYPES = YES;
 				CLANG_WARN_SUSPICIOUS_MOVE = YES;
@@ -499,6 +509,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -510,6 +521,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -529,11 +541,12 @@
 				CLANG_WARN_NULLABLE_TO_NONNULL_CONVERSION = YES;
 				CLANG_WARN_SUSPICIOUS_IMPLICIT_CONVERSION = NO;
 				CLANG_WARN__EXIT_TIME_DESTRUCTORS = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
+				CODE_SIGN_IDENTITY = "";
 				DEFINES_MODULE = YES;
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_TREAT_INCOMPATIBLE_POINTER_TYPE_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_ABOUT_MISSING_FIELD_INITIALIZERS = YES;
@@ -549,7 +562,12 @@
 				GCC_WARN_UNUSED_PARAMETER = YES;
 				INFOPLIST_FILE = HKLStepSequencer/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++14";
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.HKLStepSequencer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -568,11 +586,12 @@
 				CLANG_WARN_NULLABLE_TO_NONNULL_CONVERSION = YES;
 				CLANG_WARN_SUSPICIOUS_IMPLICIT_CONVERSION = NO;
 				CLANG_WARN__EXIT_TIME_DESTRUCTORS = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
+				CODE_SIGN_IDENTITY = "";
 				DEFINES_MODULE = YES;
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_MODULE_VERIFIER = YES;
 				GCC_TREAT_IMPLICIT_FUNCTION_DECLARATIONS_AS_ERRORS = YES;
 				GCC_TREAT_INCOMPATIBLE_POINTER_TYPE_WARNINGS_AS_ERRORS = YES;
 				GCC_WARN_ABOUT_MISSING_FIELD_INITIALIZERS = YES;
@@ -588,7 +607,12 @@
 				GCC_WARN_UNUSED_PARAMETER = YES;
 				INFOPLIST_FILE = HKLStepSequencer/Info.plist;
 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MODULE_VERIFIER_SUPPORTED_LANGUAGE_STANDARDS = "gnu99 gnu++14";
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.HKLStepSequencer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -599,37 +623,45 @@
 		1A2BC3D91C3FF95B007F65D7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = HKLStepSequencerTests/Info.plist;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sample.app/Sample";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.HKLStepSequencerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sample.app/Sample";
 			};
 			name = Debug;
 		};
 		1A2BC3DA1C3FF95B007F65D7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = HKLStepSequencerTests/Info.plist;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sample.app/Sample";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.HKLStepSequencerTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Sample.app/Sample";
 			};
 			name = Release;
 		};
 		1A2BC41B1C409FA1007F65D7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				DEVELOPMENT_TEAM = 6BJKM8W6RD;
 				INFOPLIST_FILE = Sample/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.Sample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -639,11 +671,13 @@
 		1A2BC41C1C409FA1007F65D7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				DEVELOPMENT_TEAM = 6BJKM8W6RD;
 				INFOPLIST_FILE = Sample/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.KatokichiSoft.Sample;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
