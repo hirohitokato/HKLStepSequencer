@@ -7,6 +7,8 @@ struct SequencerView: View {
     @State private var errorMessage: String?
     @State private var confirmReplacement = false
     @State private var restoring = false
+    @State private var showingPresets = false
+    @State private var presetIndex = 0
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -39,6 +41,7 @@ struct SequencerView: View {
         }
         .safeAreaInset(edge: .bottom) { transport }
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .sheet(isPresented: $showingPresets) { presetPicker }
         .alert("Playback failed", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -61,6 +64,11 @@ struct SequencerView: View {
                 .lineLimit(1).minimumScaleFactor(0.55)
             Spacer()
             Menu {
+                Button {
+                    showingPresets = true
+                } label: {
+                    Label("Rhythm Presets", systemImage: "music.note.list")
+                }
                 Button {
                     do { try model.setSounds() } catch { errorMessage = error.localizedDescription }
                 } label: {
@@ -90,10 +98,48 @@ struct SequencerView: View {
                                 "Clear all steps, including hidden ones?",
                                 isPresented: $confirmReplacement, titleVisibility: .visible) {
                 Button(restoring ? "Restore Demo" : "Clear All", role: .destructive) {
-                    if restoring { model.restoreDemo() } else { model.reset() }
+                    model.replacePatterns(with: restoring ? SequencerModel.demo : [])
                 }
             }
         }
+    }
+
+    private var presetPicker: some View {
+        let presets = SequencerModel.presets
+        return NavigationView {
+            Form {
+                Section {
+                    Picker("Rhythm", selection: $presetIndex) {
+                        ForEach(presets.indices, id: \.self) { i in
+                            Text(presets[i].name).tag(i)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } footer: {
+                    Text("Presets replace all steps, including hidden ones, and clear Zap and Noiz. Your tempo and mix stay the same.")
+                }
+                Section("Swift · Kick and Snare") {
+                    Text(presets[presetIndex].code)
+                        .font(.system(.footnote, design: .monospaced))
+                        .textSelection(.enabled)
+                }
+            }
+            .navigationTitle("Rhythm Presets")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showingPresets = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Apply") {
+                        model.replacePatterns(with: presets[presetIndex].tracks)
+                        showingPresets = false
+                    }
+                }
+            }
+        }
+        .navigationViewStyle(.stack)
     }
 
     private var tempo: some View {

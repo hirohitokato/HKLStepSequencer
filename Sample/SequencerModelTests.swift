@@ -25,16 +25,46 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertTrue(model.tracks[3].pads[7])
         XCTAssertFalse(model.tracks[3].pads[15])
         model.resize(track: 3, steps: 1, beats: 3)
-        model.reset()
+        model.replacePatterns(with: [])
         model.resize(track: 3, steps: 8, beats: 3)
         XCTAssertTrue(model.tracks.allSatisfy { !$0.pads.contains(true) })
         model.setGain(1.5, track: 1)
         model.setPan(-0.5, track: 2)
-        model.restoreDemo()
+        model.replacePatterns(with: SequencerModel.demo)
         XCTAssertTrue(model.tracks[3].pads[7])
         XCTAssertEqual(model.tracks[3].beats, 4)
         XCTAssertEqual(model.tracks[1].gain, 1.5)
         XCTAssertEqual(model.tracks[2].pan, -0.5)
+    }
+
+    @MainActor
+    func testRhythmPresetsReplaceAllHitsAndKeepTheMix() {
+        let model = SequencerModel()
+        model.tempo = 98
+        model.setGain(1.5, track: 1)
+        model.setPan(-0.5, track: 2)
+        let examples = [
+            ([4, 4], [[true, false, true, false], [false, true, false, true]]),
+            ([1, 1], [[true], [true, false, true]]),
+            ([4, 4], [[true, true, true], [true, true, true, true]]),
+            ([3, 4], [[true, false, false], [true, false, false, false]])
+        ]
+        XCTAssertEqual(SequencerModel.presets.count, examples.count)
+        for (preset, (beats, patterns)) in zip(SequencerModel.presets, examples) {
+            for i in model.tracks.indices {
+                model.resize(track: i, steps: 16, beats: 2)
+                model.toggle(track: i, step: 15)
+                model.resize(track: i, steps: 1, beats: 2)
+            }
+            model.replacePatterns(with: preset.tracks)
+            XCTAssertEqual(model.tracks.prefix(2).map(\.beats), beats, preset.name)
+            XCTAssertEqual(model.tracks.prefix(2).map(\.sequence), patterns, preset.name)
+            XCTAssertTrue(model.tracks.allSatisfy { !$0.pads.dropFirst($0.steps).contains(true) })
+            XCTAssertTrue(model.tracks.dropFirst(2).allSatisfy { !$0.pads.contains(true) })
+            XCTAssertEqual(model.tempo, 98)
+            XCTAssertEqual(model.tracks[1].gain, 1.5)
+            XCTAssertEqual(model.tracks[2].pan, -0.5)
+        }
     }
 
     @MainActor
