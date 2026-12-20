@@ -1,186 +1,67 @@
 # HKLStepSequencer
-<a href="https://developer.apple.com/"><img src="https://img.shields.io/badge/platform-iOS-blue.svg?style=flat" alt="Platform iOS" /></a>
-<a href="https://developer.apple.com/swift"><img src="https://img.shields.io/badge/Swift_6-compatible-4BC51D.svg?style=flat" alt="Swift 6 compatible" /></a>
-<a href="https://raw.githubusercontent.com/hirohitokato/HKLStepSequencer/master/LICENSE"><img src="http://img.shields.io/badge/license-NewBSD-blue.svg?style=flat" alt="License: New BSD" /></a>
 
-A step sequencer engine for iOS. It enables you to create a rhythmbox/drum-machine app easily.
-
-## Features
-
-- M tracks & N steps sequencer.(depends on your iOS device spec)
-- gain & pan parameters for each track
-- supports 44100Hz/16bits linearPCM audio data
-- supports over 1000bpm(actually, there is no limit)
+A Swift 6 step sequencer for iOS 15 and later. Each track plays one sample at a time. The engine mixes stereo audio at 44.1 kHz using an `AVAudioSourceNode` and sends it through `AVAudioEngine`.
 
 ## Installation
 
 In Xcode, add `https://github.com/hirohitokato/HKLStepSequencer.git` as a Swift package.
-Choose the `master` branch and link the `HKLStepSequencer` product to your app.
+Choose the `master` branch and link the `HKLStepSequencer` product to your app. The existing 1.x tags predate Swift Package Manager support.
 
-## How to use
+## Play a beat
 
-Instantiate a HKLStepSequencer object and use it. 
+Add [kick.wav](Sample/wav/kick.wav) and [snare.wav](Sample/wav/snare.wav) to your app target's **Copy Bundle Resources** phase. Keep the sequencer alive for the duration of playback.
 
 ```swift
 import HKLStepSequencer
 
-// 1. Create 16steps x 4tracks synthesizer
-let engine = HKLStepSequencer(numOfTracks: 4, numOfSteps: 16)
+let engine = HKLStepSequencer(numberOfTracks: 2, numberOfSteps: 8, stepsPerBeat: 2)
 engine.tempo = 120
-
-// 2. Load sounds
-engine.sounds = ["kick.wav", "snare.wav", "zap.wav", "noiz.wav"]
-
-// 3. Set step sequences
-var track0 = [Bool](repeating: false, count: engine.numberOfSteps)
-var track1 = [Bool](repeating: false, count: engine.numberOfSteps)
-var track2 = [Bool](repeating: false, count: engine.numberOfSteps)
-var track3 = [Bool](repeating: false, count: engine.numberOfSteps)
-
-for i in 0 ..< engine.numberOfSteps {
-    track0[i] = ((i % 4) == 0) // kick
-    track1[i] = ((i % 3) == 0) // snare
-    track2[i] = ((i % 2) == 0) // zap
-    track3[i] = ((i % 1) == 0) // noiz
+engine.sounds = ["kick.wav", "snare.wav"]
+engine.setStepSequence([true, false, false, false, true, false, false, false], forTrack: 0)
+engine.setStepSequence([false, false, true, false, false, false, true, false], forTrack: 1)
+engine.setAmpGain(1, forTrack: 0)
+engine.setPanPosition(0.25, forTrack: 1)
+engine.onTrigger = { tracks, step, hostTime in
+    print("Step \(step), tracks \(tracks), host time \(hostTime)")
 }
-engine.setStepSequence(track0, ofTrack: 0)
-engine.setStepSequence(track1, ofTrack: 1)
-engine.setStepSequence(track2, ofTrack: 2)
-engine.setStepSequence(track3, ofTrack: 3)
 
-// 4. Start playing
-engine.start()
-```
-
-Can change each track's pan position & gain
-
-```swift
-// track0: left, track1: right, other: center(0.0)
-engine.setPanPosition(-1.0/*left*/,  ofTrack: 0)
-engine.setPanPosition( 1.0/*right*/, ofTrack: 1)
-
-// track2 gain: x2.0(0.0-2.0)
-engine.setAmpGain(2.0, ofTrack: 2)
-```
-
-Can trigger event of each step. The callback passes the precise time of step. So you can synchronize animations with sounds.
-
-```swift
-var info = mach_timebase_info(numer: 0, denom: 0)
-mach_timebase_info(&info)
-let numer = UInt64(info.numer)
-let denom = UInt64(info.denom)
-
-engine.onTriggerdCallback = {
-    (tracks: [Int], stepNo: Int, absoluteTime: UInt64) in
-    let t_ns = ((absoluteTime - mach_absolute_time()) * numer) / denom
-    let t_sec = Double(t_ns) / 1_000_000_000
-    print("<\(stepNo)> \(tracks) will fire after \(t_sec)sec")
+do {
+    try engine.start()
+} catch {
+    print(error.localizedDescription)
 }
 ```
 
-## Methods
+The pattern loops every four beats. Call `engine.clearSequence(forTrack: 1)` to remove the snare hits. Call `engine.stop()` to stop new hits while playing samples finish. The next `start()` plays from step zero.
 
-- `start()` starts sequencer
-- `stop()` stops running
-- `tempo` property sets its bpm
-- `numTracks` property decides the number of tracks.
-- `numSteps` property decides total steps of the sequencer
-- `sounds` property sets a sound file names for each track.
-- `setStepSequence()` sets a note on/off sequence for the specified track.
-- `setAmpGain()` sets an amp gain for the specified track.
-- `setPanPosition()` sets a panning position for the specified track.
+## Playback behavior
 
-The class interface is as follows:
+- Track and step indices start at zero. Counts and `stepsPerBeat` must be positive. The default is one step per beat. Changing the number of steps clears all sequences. Changing the track count also stops the sequence.
+- Provide one mono 16-bit PCM file name per track in the main bundle. A missing or unsupported file leaves that track silent. A new hit on the same track restarts its sound. Set `sounds` to `nil` to unload the samples.
+- Gain ranges from 0 to 2 with unity at 1. The initial gain is approximately 0.25. Pan ranges from −1 (left) to 1 (right) and starts at the center.
+- The first `start()` activates a playback audio session with mixing enabled. It throws if audio setup fails. You can retry after the error.
+- The `@Sendable` callback runs on a serial background queue for every step, including rests. Its timestamp uses the `mach_absolute_time()` clock. Use the supplied time for synchronization, since callback delivery can be early or late. The [sample controller](Sample/ViewController.swift) schedules UI updates on the main queue.
 
-```swift
-public class HKLStepSequencer : NSObject {
+## Migrating from 1.x
 
-/// callbacks from the audio engine to tell that the sequencer has triggered at the step(time).
-///
-/// - Parameters:
-///   - tracks: an array of tracks that the note is now ON
-///   - stepNo: the index of current step
-///   - absoluteTime: host time when the note is triggered
-public typealias TriggerdCallback = (_ tracks: [Int], _ stepNo: Int, _ absoluteTime: UInt64) -> ()
+The Swift module and class are still named `HKLStepSequencer`. The Objective-C bridge and previous Swift spellings have been removed.
 
-/// callbacks from the audio engine to tell that the sequencer has triggered at the step(time).
-///
-/// - Parameters:
-///   - tracks: an array of tracks that the note is now ON
-///   - stepNo: the index of current step
-///   - absoluteTime: host time when the note is triggered
-public var onTriggerdCallback: TriggerdCallback?
+| Previous API | Swift 6 API |
+| --- | --- |
+| `init(numOfTracks:numOfSteps:stepsPerBeat:)` | `init(numberOfTracks:numberOfSteps:stepsPerBeat:)` |
+| `TriggerdCallback`, `onTriggerdCallback` | `TriggerCallback`, `onTrigger` |
+| `setStepSequence(_:ofTrack:)` | `setStepSequence(_:forTrack:)` |
+| `clearSequence(ofTrackNo:)` | `clearSequence(forTrack:)` |
+| `setAmpGain(_:ofTrack:)` | `setAmpGain(_:forTrack:)` |
+| `setPanPosition(_:ofTrack:)` | `setPanPosition(_:forTrack:)` |
+| `engine.start()` | `try engine.start()` |
 
-/// Instantiate a object and initialize it.
-///
-/// - Parameters:
-///   - numOfTracks: The number of tracks the sequencer has
-///   - numOfSteps: The number of steps in a track
-///   - stepsPerBeat: The number of steps in one beat
-public init(numOfTracks: Int, numOfSteps: Int, stepsPerBeat: Int = default)
+## Run the sample
 
-/// bpm
-public var tempo: Double { get set }
+Open `HKLStepSequencer.xcodeproj` and run the **Sample** scheme on an iPhone or iPad. Tap **Set Sounds**, select steps on the four tracks, then tap **Start**. Use **Reset Sequence** to clear the grid.
 
-/// number of tracks the sequencer has
-public var numberOfTracks: Int { get set }
+![Four-track sample sequencer](images/screenshot_0.png)
 
-/// number of steps in a track
-public var numberOfSteps: Int { get set }
+## Credits and license
 
-///  Sound files for each track. The number of sounds must be equal to the number of tracks
-public var sounds: [String]? { get set }
-
-/// Set sequence for the specified track.
-///
-/// The sequence contains NSNumber<bool> values. The size must be equal to numSteps property.
-///
-/// - Parameters:
-///   - sequence: an array of bool values. true means note on.
-///   - trackNo: target track number
-public func setStepSequence(_ sequence: [Bool], ofTrack trackNo: Int)
-
-/// Erase all notes(ON/OFF) of the specified track
-///
-/// - Parameter trackNo: target track number
-public func clearSequence(ofTrackNo trackNo: Int)
-
-/// Set amplifier gain(0.0-2.0) for the specified track
-///
-/// - Parameters:
-///   - ampGain: 0.0(mute)…1.0(as is)…2.0(x2.0)
-///   - trackNo: target track number
-public func setAmpGain(_ ampGain: Double, ofTrack trackNo: Int)
-
-/// Set pan position(-1.0…1.0) for the specified track.
-///
-/// - Parameters:
-///   - position: -1.0(left)…0.0(center)…1.0(right)
-///   - trackNo: target track number
-public func setPanPosition(_ position: Double, ofTrack trackNo: Int)
-
-/// Start the sequencer
-public func start()
-
-/// Stop the sequencer
-public func stop()
-}
-```
-## Screenshots of sample project
-
-The sample shows 4 tracks & N steps sequencer. You can easily create such an app with HKLStepSequencer.😊
-
-![screenshot](images/screenshot_0.png)
-
-## Author
-
-Hirohito Kato
-
-## License
-
-HKLStepSequencer is available under [New BSD license](http://opensource.org/licenses/BSD-3-Clause). See the LICENSE file for more info.
-
-## See also
-
-This library is based on [the sample program](https://code.google.com/p/korg-wist-sdk/) of [KORG WIST SDK](http://www.korguser.net/wist/) as audio engine.
+Created by Hirohito Kato. See the [BSD 3-Clause license](LICENSE) and the [KORG WIST SDK license](HKLStepSequencer/AudioEngine/COPYING) for the original audio algorithms.
