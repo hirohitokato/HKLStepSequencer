@@ -13,6 +13,7 @@ final class SequencerModel: ObservableObject {
         var pads: [Bool]
         var gain = 0.25
         var pan = 0.0
+        var sequence: [Bool] { Array(pads.prefix(steps)) }
 
         init(_ sound: String, beats: Int, _ pattern: [Bool]) {
             self.sound = sound
@@ -22,17 +23,52 @@ final class SequencerModel: ObservableObject {
         }
     }
 
+    struct Preset {
+        let name: String
+        let tracks: [Track]
+
+        var code: String {
+            tracks.enumerated().map { index, track in
+                """
+                engine.setSequence(
+                    \(track.sequence),
+                    overBeats: \(track.beats), forTrack: \(index)
+                )
+                """
+            }.joined(separator: "\n\n")
+        }
+    }
+
     // Only the pads need to redraw at audio-clock boundaries.
     final class Playhead: ObservableObject {
         @Published var step: Int?
     }
 
     nonisolated static let range = 1...16
-    private static let demo = [
+    static let demo = [
         Track("Kick", beats: 4, [true, false, true, true]),
         Track("Snare", beats: 4, [false, true, false, false, true, false]),
         Track("Zap", beats: 3, [true, false, true, false, false]),
         Track("Noiz", beats: 4, [false, true, true, true, false, true, false, true])
+    ]
+
+    static let presets = [
+        Preset(name: "Backbeat", tracks: [
+            Track("Kick", beats: 4, [true, false, true, false]),
+            Track("Snare", beats: 4, [false, true, false, true])
+        ]),
+        Preset(name: "Triplets with a rest", tracks: [
+            Track("Kick", beats: 1, [true]),
+            Track("Snare", beats: 1, [true, false, true])
+        ]),
+        Preset(name: "Polyrhythm · Three against four", tracks: [
+            Track("Kick", beats: 4, [true, true, true]),
+            Track("Snare", beats: 4, [true, true, true, true])
+        ]),
+        Preset(name: "Polymeter · Three and four beats", tracks: [
+            Track("Kick", beats: 3, [true, false, false]),
+            Track("Snare", beats: 4, [true, false, false, false])
+        ])
     ]
 
     let engine = HKLStepSequencer(numberOfTracks: demo.count)
@@ -78,7 +114,7 @@ final class SequencerModel: ObservableObject {
 
     private func update(_ index: Int) {
         let track = tracks[index]
-        engine.setSequence(Array(track.pads.prefix(track.steps)), overBeats: track.beats, forTrack: index)
+        engine.setSequence(track.sequence, overBeats: track.beats, forTrack: index)
     }
 
     func setGain(_ gain: Double, track: Int) {
@@ -91,18 +127,16 @@ final class SequencerModel: ObservableObject {
         engine.setPan(pan, forTrack: track)
     }
 
-    func reset() {
+    func replacePatterns(with patterns: [Track]) {
         for i in tracks.indices {
-            tracks[i].pads = Array(repeating: false, count: Self.range.upperBound)
-            engine.clearSequence(forTrack: i)
-        }
-    }
-
-    func restoreDemo() {
-        for i in tracks.indices {
-            let demo = Self.demo[i]
-            tracks[i].pads = demo.pads
-            resize(track: i, steps: demo.steps, beats: demo.beats)
+            if patterns.indices.contains(i) {
+                let pattern = patterns[i]
+                tracks[i].pads = pattern.pads
+                resize(track: i, steps: pattern.steps, beats: pattern.beats)
+            } else {
+                tracks[i].pads = Array(repeating: false, count: Self.range.upperBound)
+                engine.clearSequence(forTrack: i)
+            }
         }
     }
 
