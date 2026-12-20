@@ -78,6 +78,29 @@ final class HKLStepSequencerTests: XCTestCase {
         wait(for: events, timeout: 2, enforceOrder: true)
     }
 
+    func testChangingLoopLengthWhilePlayingPreservesHitsUntilCleared() {
+        let sequencer = Sequencer(tracks: 2, steps: 4, stepsPerBeat: 1)
+        sequencer.setTempo(60 * Sequencer.sampleRate) // One frame per step.
+        for track in 0..<2 {
+            sequencer.edit { $0.tracks[track].voice = DrumOscillator(samples: [1000]) }
+            sequencer.setGain(1, track: track)
+            sequencer.setPan(track == 0 ? -1 : 1, track: track)
+        }
+        sequencer.setNotes([true, false, true, false], track: 0)
+        sequencer.setNotes([false, false, false, true], track: 1)
+        sequencer.start()
+        XCTAssertEqual(render(sequencer, frames: 3), [998, 0, 0, 0, 998, 0])
+        sequencer.setStepCount(2)
+        XCTAssertEqual(render(sequencer, frames: 4), [0, 0, 998, 0, 0, 0, 998, 0])
+        sequencer.setNotes([false, true], track: 0)
+        sequencer.setStepCount(5)
+        XCTAssertEqual(render(sequencer, frames: 5), [998, 0, 998, 0, 0, 998, 0, 0, 0, 0])
+        sequencer.setStepCount(1)
+        sequencer.setNotes(nil, track: 0)
+        sequencer.setStepCount(4)
+        XCTAssertEqual(render(sequencer, frames: 4), [0, 0, 0, 0, 0, 998, 0, 0])
+    }
+
     func testEditsAndInvalidValues() {
         let sequencer = Sequencer(tracks: 1, steps: 1, stepsPerBeat: 1)
         sequencer.setTempo(.nan)

@@ -7,9 +7,12 @@ import HKLStepSequencer
 @MainActor
 final class SequencerModel: ObservableObject {
     static let sounds = ["kick", "snare", "zap", "noiz"]
+    static let stepRange = 1...16
+    private static let emptyPattern = Array(repeating: Array(repeating: false, count: stepRange.upperBound),
+                                            count: sounds.count)
 
     let engine: HKLStepSequencer
-    @Published private(set) var pattern: [[Bool]]
+    @Published private(set) var pattern = SequencerModel.emptyPattern
     @Published private(set) var soundsLoaded = false
     @Published private(set) var currentStep: Int?
     @Published private(set) var isStarting = false
@@ -20,8 +23,11 @@ final class SequencerModel: ObservableObject {
     @Published var steps: Int {
         didSet {
             guard steps != oldValue else { return }
+            guard Self.stepRange.contains(steps) else {
+                steps = oldValue
+                return
+            }
             engine.numberOfSteps = steps
-            pattern = Self.emptyPattern(steps: steps)
             currentStep = nil
             if isStarting || isPlaying { observeSteps() }
         }
@@ -32,12 +38,7 @@ final class SequencerModel: ObservableObject {
     init() {
         engine = HKLStepSequencer(numberOfTracks: Self.sounds.count, numberOfSteps: 12)
         steps = engine.numberOfSteps
-        pattern = Self.emptyPattern(steps: engine.numberOfSteps)
         engine.tempo = tempo
-    }
-
-    private static func emptyPattern(steps: Int) -> [[Bool]] {
-        Array(repeating: Array(repeating: false, count: steps), count: sounds.count)
     }
 
     func setSounds() throws {
@@ -52,13 +53,13 @@ final class SequencerModel: ObservableObject {
     }
 
     func toggle(track: Int, step: Int) {
-        guard pattern[track].indices.contains(step) else { return }
+        guard pattern.indices.contains(track), (0..<steps).contains(step) else { return }
         pattern[track][step].toggle()
-        engine.setStepSequence(pattern[track], forTrack: track)
+        engine.setStepSequence(Array(pattern[track].prefix(steps)), forTrack: track)
     }
 
     func reset() {
-        pattern = Self.emptyPattern(steps: steps)
+        pattern = Self.emptyPattern
         for track in pattern.indices { engine.clearSequence(forTrack: track) }
     }
 

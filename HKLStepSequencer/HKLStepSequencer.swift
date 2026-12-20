@@ -32,7 +32,7 @@ public final class HKLStepSequencer: Sendable {
         set { sequencer.setTrackCount(newValue) }
     }
 
-    /// Changing the number of steps clears the pattern.
+    /// The loop length. Hits outside a shorter loop return when the loop grows again.
     public var numberOfSteps: Int {
         get { sequencer.settings.steps }
         set { sequencer.setStepCount(newValue) }
@@ -49,11 +49,13 @@ public final class HKLStepSequencer: Sendable {
         sequencer.settings.tracks.allSatisfy { $0.voice != nil }
     }
 
-    /// Supply one value per step. A true value starts the sound from its beginning.
+    /// Supply one value per step in the current loop. Hits outside the loop are unchanged.
+    /// A true value starts the sound from its beginning.
     public func setStepSequence(_ sequence: [Bool], forTrack track: Int) {
         sequencer.setNotes(sequence, track: track)
     }
 
+    /// Clears the entire track, including any hits beyond the current loop.
     public func clearSequence(forTrack track: Int) {
         sequencer.setNotes(nil, track: track)
     }
