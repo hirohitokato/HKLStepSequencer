@@ -26,6 +26,8 @@ final class SequencerModelTests: XCTestCase {
         XCTAssertFalse(model.tracks[3].pads[15])
         model.resize(track: 3, steps: 1, beats: 3)
         model.replacePatterns(with: [])
+        XCTAssertEqual(model.tracks[3].steps, 1)
+        XCTAssertEqual(model.tracks[3].beats, 3)
         model.resize(track: 3, steps: 8, beats: 3)
         XCTAssertTrue(model.tracks.allSatisfy { !$0.pads.contains(true) })
         model.setGain(1.5, track: 1)
@@ -59,6 +61,10 @@ final class SequencerModelTests: XCTestCase {
             model.replacePatterns(with: preset.tracks)
             XCTAssertEqual(model.tracks.prefix(2).map(\.beats), beats, preset.name)
             XCTAssertEqual(model.tracks.prefix(2).map(\.sequence), patterns, preset.name)
+            for track in model.tracks.dropFirst(2) {
+                XCTAssertEqual(track.steps, patterns[0].count, preset.name)
+                XCTAssertEqual(track.beats, beats[0], preset.name)
+            }
             XCTAssertTrue(model.tracks.allSatisfy { !$0.pads.dropFirst($0.steps).contains(true) })
             XCTAssertTrue(model.tracks.dropFirst(2).allSatisfy { !$0.pads.contains(true) })
             XCTAssertEqual(model.tempo, 98)
