@@ -19,6 +19,8 @@ Add `https://github.com/hirohitokato/HKLStepSequencer.git` in Xcode using the `m
 
 ## Rhythm examples
 
+In **Sample**, open **… → Rhythm Presets** and select any of the [four presets](Sample/SequencerModel.swift) to see its Swift code. Tap **Apply**, then **Play** to hear it.
+
 Keep `engine` alive during playback. Try the backbeat first, then swap the two `setSequence` calls for any pair below.
 
 ### Backbeat
